@@ -15,7 +15,7 @@ Her faz sonunda güncellenir: ne bitti, ne ölçüldü, sıradaki faz ne.
 | 7. Analizler | Kod bitti (8 Kasım 2026); ölçüm `final` sonrası | `analysis/` (uncertainty Y2, agreement Y1, transductive Y3, gallery, runner); `docs/bulgular.md`. Y1 dış katmanları ve Y3 yeniden çıkarımı kullanıcıda |
 | 8. Varyant | Bitti (22 Kasım 2026) | `guard.require_final_access` (iki kilit), `eval/compare.py` (eşleştirilmiş kıyas, topluluk); A4 seçildi (KN1, 21 Kasım 2026); aynı defterde ana sonrası çalışır |
 | 9. Demo ve ürünleştirme | Kod bitti (8 Kasım 2026); demo `final` sonrası | `hasar readme` (README tablosu üretildi), `hasar demo` (Leaflet, önbellekten), `hasar ornekler`, `export.py` + `scripts/disa_aktar.py` (yedek model torch-export ve ONNX'e aktarılıyor, `results/arastirma/disa_aktarim_*.json`) |
-| 10. Few-shot ek deneyi | Kod bitti (23 Kasım 2026); Colab adımları kullanıcıda | Protokol 1.4 §15, ADR-0008; `fewshot/` (bölme, erişim), karışık örnekleyici, `configs/fewshot_{a,b}.yaml`, `eval/fewshot_eval.py`, `hasar fewshot-bolme/fewshot-test/fewshot-kiyas`, `notebooks/fewshot.ipynb`; 921 kısa test |
+| 10. Few-shot ek deneyi | İki eğitim bitti (27 Kasım 2026); Türkiye testi sırada | Protokol 1.4 §15, ADR-0008; `fewshot/` (bölme, erişim), karışık örnekleyici, `configs/fewshot_{a,b}.yaml`, `eval/fewshot_eval.py`, `hasar fewshot-bolme/fewshot-test/fewshot-kiyas`, `notebooks/fewshot.ipynb`; 921 kısa test |
 
 ## Sonuçlar (22 Kasım 2026)
 
@@ -62,7 +62,31 @@ sınıflarındaki açığı kapatır mı?
 - **Kıyaslar:** B − A (birincil), A ve B − zero-shot ana, hasarlı ve yıkık için sınıf bazlı B − A; eşleştirilmiş blok bootstrap.
 - **Kilit:** `fewshot-kilidi` etiketi; eğitim yalnız uyarlama, değerlendirme yalnız test karelerini okur; test model başına bir kez.
 
-Sıradaki (kullanıcı): defterle sha256'yı al → YAML'lara yazılsın → `fewshot-kilidi` etiketi → Run All → sonuçlar `results/fewshot/`.
+**Koşu günlüğü (27 Kasım 2026, Colab):**
+
+- sha256 `0d9b9e37…41e95e` YAML'lara yazıldı (c5393ae); `fewshot-kilidi` → c5393ae, uzak depoda.
+- **A kolu, ön kontrol:** 11 kapının hepsi geçti. Değerler:
+  - başlangıç `[VAL13 mIoU]` 74,55 (beklenen 74,55 ± 0,30);
+  - ezberleme kayıp oranı 0,1417;
+  - SAR dalı çıktı farkı 5,27;
+  - CU projeksiyonu 3,49 / 15;
+  - kırpma eşiği p90 4,4222;
+  - devam testi 80 adımda aynı.
+- **A kolu, eğitim:** bitti. 4000 adım, `fewshot_a-aeef6de3acc1`. Günlükteki en iyi doğrulama 74,24 `[VAL13 mIoU, ema]`. Bu değer başlangıçtaki 74,55'in biraz altında. Kayıt noktası tasarım gereği son adım EMA'dır. Bu satırlar Colab çıktısından not edildi; kesin sayılar koşu klasöründeki JSON'dan alınır.
+
+- **B kolu, ön kontrol:** 11 kapının hepsi geçti. Değerler:
+  - başlangıç `[VAL13 mIoU]` 74,55;
+  - ezberleme kayıp oranı 0,1301;
+  - SAR dalı çıktı farkı 5,27;
+  - CU projeksiyonu 3,52 / 15;
+  - kırpma eşiği p90 4,7874;
+  - devam testi 80 adımda aynı.
+- **B kolu, eğitim:** bitti. 4000 adım, `fewshot_b-e5384860f7dc`. Günlükteki en iyi doğrulama 73,99 `[VAL13 mIoU, ema]`. Bu, A'dan 0,25 puan düşük. Fark 1 puanın altında olduğu için 13 olayda iki kol eşit sayılır. Hasar ağırlığı mIoU'yu sağlam sınıfı aleyhine kaydırabilir; asıl kıyas Türkiye testinde hasarlı ve yıkık sınıflarında yapılır.
+
+- **Kırpma eşiği notu:** iki kolda kapı 9'un ölçtüğü p90 değeri (4,42 ve 4,79) yalnız kayıt içindir. İki kol da tasarım §9.2 gereği yapılandırmadaki sabit `train.clip: 3.1627` ile eğitildi.
+- **Demo için tahmin kaydı:** eklendi (6f28ca2, 43d3da6; tasarım §9.11). Türkiye testinden önce uzak depoya gönderildi. Hücre 7, her test karesinin tahminini, belirsizliğini ve bina olasılığını Drive'da `fewshot_tahmin/{a,b}` klasörlerine yazar. Metrikler bu dosyalardan hesaplanmaz.
+
+Sıradaki (kullanıcı): Colab'da hücre 1 (kodu çek), hücre 2 (GPU kapısı), sonra hücre 7 (Türkiye testi, kol başına bir kez) ve hücre 8. Sonuçlar Drive'dan `results/fewshot/` klasörüne indirilir; ardından `hasar fewshot-kiyas` ve README çalıştırılır.
 
 ## Önceki plan: kontrollü fine-tune (21 Kasım 2026)
 
