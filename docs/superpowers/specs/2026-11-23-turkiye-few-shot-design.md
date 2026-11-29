@@ -178,6 +178,14 @@ bu bölüm geçerlidir.
    başlamadan durur.
 10. **Zero-shot defteri.** İki zero-shot final'i bitti; `ana_egitim.ipynb` protokol 1.4 sonrası çalıştırılmak üzere
     güncellenmez, başına "tarihî, protokol 1.3" notu eklenir.
+11. **Demo için tahmin kaydı (27 Kasım 2026 eki, kilitten sonra kod değişikliği).**
+    - `fewshot-test --pred-dir` isteğe bağlıdır. Verildiğinde her test karesi için `<ad>.npz` dosyasını atomik yazar. Dosyada üç uint8 dizi vardır:
+      - `pred`: `argmax(clf)`;
+      - `entropy`: normalize entropi ×255;
+      - `bina`: konum olasılığı ×255.
+    - Hiçbir metrik bu dosyalardan hesaplanmaz. Matrisler, `test.json` ve `test_done` koruması aynı kalır; `pred_dir`'li ve `pred_dir`'siz koşuların aynı matrisi verdiği test edildi.
+    - Defter iki kol için `DRIVE/fewshot_tahmin/{a,b}` klasörlerini geçer.
+    - Bu ek "önbellek dosyası yok" kuralını yalnız demo çıktısı için gevşetir.
 
 ## 8. Uygulayıcıya bırakılanlar
 
