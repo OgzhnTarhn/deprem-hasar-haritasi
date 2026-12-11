@@ -1,0 +1,119 @@
+import type { Feature, Polygon, FeatureCollection } from 'geojson'
+
+export type Layer = 'tahmin' | 'etiket' | 'belirsizlik' | 'once' | 'sonra'
+export const classes = ['saglam', 'hasarli', 'yikik'] as const
+type Damage = (typeof classes)[number]
+type Pair = [number, number]
+export interface City {
+  ad: string
+  adet: number
+  merkez: Pair
+  sinir: [Pair, Pair]
+  miou_pct: number | null
+}
+export interface Properties {
+  ad: string
+  sehir: string
+  blok: string
+  hasar_orani: number | null
+  etiket_hasar_orani: number | null
+  piksel: Record<Damage, number>
+}
+export type Tile = Feature<Polygon, Properties>
+interface Comparison {
+  ad: 'b_vs_a' | 'b_vs_zs-ana'
+  diff_pct: number
+  low_pct: number
+  high_pct: number
+  karar: string
+  metric_tag: string
+  kaynak: string
+}
+interface Score {
+  miou_pct: number
+  ci_low_pct: number
+  ci_high_pct: number
+  metric_tag: string
+  iou_intact_pct: number
+  iou_damaged_pct: number
+  iou_destroyed_pct: number
+  kaynak: string
+  bina?: { macro_f1_pct: number; metric_tag: string }
+}
+export interface Manifest {
+  surum: number
+  ornek: boolean
+  sehirler: City[]
+  palet: Record<Damage, string>
+  sahneler: { sehir: string; zor: string | null; kare: string; yanlis: string; kacan: string }
+  sonuc: Score | null
+  kiyas: Comparison[]
+  atif: string[]
+}
+export type Bundle = Manifest & { tiles: Tile[] }
+
+const fmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const number = (value: number) => fmt.format(value)
+export const percent = (v: number | null) => v == null ? 'Bina yok' : '%' + number(v * 100)
+export const shortId = (tile: Tile) => tile.properties.ad.split('_').at(-1)!.replace(/^0+(?=\d{4})/, '')
+export const base = (import.meta.env.VITE_DATA_URL || './data/').replace(/\/?$/, '/')
+export const image = (tile: Tile, layer: Layer | 'kucuk') =>
+  base + 'kare/' + encodeURIComponent(tile.properties.ad) + '/' + layer + (layer === 'tahmin' || layer === 'etiket' ? '.png' : '.webp')
+export const route = (city?: string, tile?: Tile) =>
+  '#kesfet' + (city ? '/' + encodeURIComponent(city) : '') + (tile ? '/' + encodeURIComponent(tile.properties.ad) : '')
+
+export function selection(data: Bundle, hash: string) {
+  let city = '', id = ''
+  try {
+    const parts = hash.split('/')
+    city = decodeURIComponent(parts[1] || '')
+    id = decodeURIComponent(parts[2] || '')
+  } catch { return { invalid: true } }
+  const chosen = data.sehirler.find(c => c.ad === city)
+  const tile = data.tiles.find(t => t.properties.sehir === city && t.properties.ad === id)
+  return { city: chosen, tile, invalid: Boolean((city && !chosen) || (id && !tile)) }
+}
+
+export function filterTiles(tiles: Tile[], city: string | undefined, query: string, low: number, high: number, damage: boolean) {
+  const search = query.toLocaleLowerCase('tr-TR').trim()
+  return tiles.filter(({ properties: p }) => {
+    if (city && p.sehir !== city) return false
+    if (!(p.ad + ' ' + p.sehir).toLocaleLowerCase('tr-TR').includes(search)) return false
+    const ratio = p.hasar_orani
+    if (ratio === null) return !damage && low === 0 && high === 100
+    return (!damage || ratio > 0) && ratio * 100 >= low && ratio * 100 <= high
+  })
+}
+
+export function validate(m: Manifest, geo: FeatureCollection<Polygon, Properties>): Bundle {
+  const fail = () => { throw new Error('Harita paketi eksik veya uyumsuz.') }
+  if (m.surum !== 1 || typeof m.ornek !== 'boolean' || !geo.features?.length || !m.sehirler?.length ||
+    geo.type !== 'FeatureCollection' || classes.some(key => !/^#[\da-f]{6}$/i.test(m.palet[key]))) fail()
+  if (m.ornek ? m.sonuc !== null : m.sonuc?.metric_tag !== '[FS-EVENT mIoU]') fail()
+  if (m.sonuc && ![m.sonuc.miou_pct, m.sonuc.ci_low_pct, m.sonuc.ci_high_pct, m.sonuc.iou_intact_pct,
+    m.sonuc.iou_damaged_pct, m.sonuc.iou_destroyed_pct].every(Number.isFinite)) fail()
+  const ids = new Set<string>()
+  const counts = new Map<string,number>()
+  for (const tile of geo.features) {
+    const { ad, sehir } = tile.properties
+    if (!/^[a-zA-Z0-9_-]+$/.test(ad) || ids.has(ad) || tile.geometry.type !== 'Polygon' ||
+        tile.geometry.coordinates[0].length !== 5) fail()
+    ids.add(ad)
+    counts.set(sehir, 1 + (counts.get(sehir) || 0))
+  }
+  const s = m.sahneler
+  if (![s.kare,s.yanlis,s.kacan].every(id => ids.has(id)) ||
+    !counts.has(s.sehir) || (s.zor && !counts.has(s.zor)) || m.sehirler.length !== counts.size ||
+    m.sehirler.some(c => counts.get(c.ad) !== c.adet)) fail()
+  return { ...m, tiles: geo.features }
+}
+
+export async function loadData(): Promise<Bundle> {
+  async function read(file: string) {
+    const response = await fetch(base + file)
+    if (!response.ok) throw new Error(file)
+    return response.json()
+  }
+  const [manifest, geo] = await Promise.all([read('manifest.json'), read('tiles.geojson')])
+  return validate(manifest, geo)
+}

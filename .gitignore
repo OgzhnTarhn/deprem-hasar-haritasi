@@ -38,3 +38,11 @@ Thumbs.db
 # konsey ajan günlükleri
 .konsey/
 .superpowers/
+
+# Web bağımlılıkları, paketlenmiş görüntüler ve yerel denetimler
+/web/node_modules/
+/web/dist/
+/web/fixtures/generated/
+/web/public/data/
+/web/.env*
+/.feza/
