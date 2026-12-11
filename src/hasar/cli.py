@@ -326,8 +326,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Varsa kullanılacak bootstrap blok haritası JSON dosyası.",
     )
 
-    demo = subparsers.add_parser("demo", help="Faz 6 önbelleğinden statik demo sitesi üret.")
-    demo.add_argument("--cache", type=Path, required=True, help="Faz 6 kare olasılık önbelleği.")
+    demo = subparsers.add_parser("demo", help="Kayıtlı tahminlerden web veri paketi veya eski Leaflet demosunu üret.")
+    source = demo.add_mutually_exclusive_group(required=True)
+    source.add_argument("--cache", type=Path, help="Eski demo için Faz 6 kare olasılık önbelleği.")
+    source.add_argument("--pred", type=Path, help="Web için fewshot_tahmin/b klasörü.")
+    demo.add_argument("--results", type=Path, default=Path("results"), help="Sonuçların kök klasörü.")
     demo.add_argument("--data", type=Path, required=True, help="BRIGHT veri kökü.")
     demo.add_argument("--out", type=Path, required=True, help="Sitenin yazılacağı klasör.")
 
@@ -687,7 +690,19 @@ def _run_sonuc_al(args: argparse.Namespace) -> int:
 
 
 def _run_demo(args: argparse.Namespace) -> int:
-    """Build the static demo site from the Faz 6 cache and print the page path."""
+    """Package existing predictions without running inference."""
+    if args.pred is not None:
+        from hasar.guard import require_fewshot_access
+        from hasar.web_export import export_data
+
+        try:
+            access = require_fewshot_access(Path.cwd(), "test")
+            print(export_data(args.pred, args.data, args.results, args.out, access))
+        except (OSError, RuntimeError, ValueError, KeyError) as error:
+            print(f"Web veri paketi oluşturulamadı: {error}", file=sys.stderr)
+            return 1
+        return 0
+
     from hasar import demo
     from hasar.guard import require_turkey_access
 
