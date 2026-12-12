@@ -1,6 +1,6 @@
 // Deterministic imaginary neighbourhoods. No BRIGHT imagery, labels or model output.
 import { createCanvas } from '@napi-rs/canvas'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 
 const root = 'fixtures/generated/data'
 const palette = { saglam: '#3B8F6B', hasarli: '#E9A23B', yikik: '#B4232F' }
@@ -120,6 +120,7 @@ function draw(id, folder) {
       for(let channel=i;channel<i+3;channel++)
         d[channel]=c===photo? d[channel]+noise*27 : d[channel]*(.89+noise*1.25)
     }
+    c.resetTransform()
     c.putImageData(pixels,0,0)
   }
   mkdirSync(folder,{recursive:true})
@@ -138,7 +139,7 @@ function draw(id, folder) {
 }
 
 export function generate(){
-  if(existsSync(root+'/manifest.json')) return
+  if(existsSync(root+'/manifest.json') && statSync(root+'/manifest.json').mtimeMs > statSync('fixtures/generate.mjs').mtimeMs) return
   const features = []
   const sehirler = cities.map(({ad,merkez:[lon,lat]},i)=>{
     for(let j=0;j<3;j++){
