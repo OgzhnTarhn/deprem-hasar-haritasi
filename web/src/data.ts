@@ -54,27 +54,48 @@ export type Bundle = Manifest & { tiles: Tile[] }
 
 const fmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const number = (value: number) => fmt.format(value)
-export const percent = (v: number | null) => v == null ? 'Bina yok' : '%' + number(v * 100)
-export const shortId = (tile: Tile) => tile.properties.ad.split('_').at(-1)!.replace(/^0+(?=\d{4})/, '')
+export const percent = (v: number | null) => (v == null ? 'Bina yok' : '%' + number(v * 100))
+export const shortId = (tile: Tile) =>
+  tile.properties.ad
+    .split('_')
+    .at(-1)!
+    .replace(/^0+(?=\d{4})/, '')
 export const base = (import.meta.env.VITE_DATA_URL || './data/').replace(/\/?$/, '/')
 export const image = (tile: Tile, layer: Layer | 'kucuk') =>
-  base + 'kare/' + encodeURIComponent(tile.properties.ad) + '/' + layer + (layer === 'tahmin' || layer === 'etiket' ? '.png' : '.webp')
+  base +
+  'kare/' +
+  encodeURIComponent(tile.properties.ad) +
+  '/' +
+  layer +
+  (layer === 'tahmin' || layer === 'etiket' ? '.png' : '.webp')
 export const route = (city?: string, tile?: Tile) =>
-  '#kesfet' + (city ? '/' + encodeURIComponent(city) : '') + (tile ? '/' + encodeURIComponent(tile.properties.ad) : '')
+  '#kesfet' +
+  (city ? '/' + encodeURIComponent(city) : '') +
+  (tile ? '/' + encodeURIComponent(tile.properties.ad) : '')
 
 export function selection(data: Bundle, hash: string) {
-  let city = '', id = ''
+  let city = '',
+    id = ''
   try {
     const parts = hash.split('/')
     city = decodeURIComponent(parts[1] || '')
     id = decodeURIComponent(parts[2] || '')
-  } catch { return { invalid: true } }
-  const chosen = data.sehirler.find(c => c.ad === city)
-  const tile = data.tiles.find(t => t.properties.sehir === city && t.properties.ad === id)
+  } catch {
+    return { invalid: true }
+  }
+  const chosen = data.sehirler.find((c) => c.ad === city)
+  const tile = data.tiles.find((t) => t.properties.sehir === city && t.properties.ad === id)
   return { city: chosen, tile, invalid: Boolean((city && !chosen) || (id && !tile)) }
 }
 
-export function filterTiles(tiles: Tile[], city: string | undefined, query: string, low: number, high: number, damage: boolean) {
+export function filterTiles(
+  tiles: Tile[],
+  city: string | undefined,
+  query: string,
+  low: number,
+  high: number,
+  damage: boolean,
+) {
   const search = query.toLocaleLowerCase('tr-TR').trim()
   return tiles.filter(({ properties: p }) => {
     if (city && p.sehir !== city) return false
@@ -86,25 +107,54 @@ export function filterTiles(tiles: Tile[], city: string | undefined, query: stri
 }
 
 export function validate(m: Manifest, geo: FeatureCollection<Polygon, Properties>): Bundle {
-  const fail = () => { throw new Error('Harita paketi eksik veya uyumsuz.') }
-  if (m.surum !== 1 || typeof m.ornek !== 'boolean' || !geo.features?.length || !m.sehirler?.length ||
-    geo.type !== 'FeatureCollection' || classes.some(key => !/^#[\da-f]{6}$/i.test(m.palet[key]))) fail()
+  const fail = () => {
+    throw new Error('Harita paketi eksik veya uyumsuz.')
+  }
+  if (
+    m.surum !== 1 ||
+    typeof m.ornek !== 'boolean' ||
+    !geo.features?.length ||
+    !m.sehirler?.length ||
+    geo.type !== 'FeatureCollection' ||
+    classes.some((key) => !/^#[\da-f]{6}$/i.test(m.palet[key]))
+  )
+    fail()
   if (m.ornek ? m.sonuc !== null : m.sonuc?.metric_tag !== '[FS-EVENT mIoU]') fail()
-  if (m.sonuc && ![m.sonuc.miou_pct, m.sonuc.ci_low_pct, m.sonuc.ci_high_pct, m.sonuc.iou_intact_pct,
-    m.sonuc.iou_damaged_pct, m.sonuc.iou_destroyed_pct].every(Number.isFinite)) fail()
+  if (
+    m.sonuc &&
+    ![
+      m.sonuc.miou_pct,
+      m.sonuc.ci_low_pct,
+      m.sonuc.ci_high_pct,
+      m.sonuc.iou_intact_pct,
+      m.sonuc.iou_damaged_pct,
+      m.sonuc.iou_destroyed_pct,
+    ].every(Number.isFinite)
+  )
+    fail()
   const ids = new Set<string>()
-  const counts = new Map<string,number>()
+  const counts = new Map<string, number>()
   for (const tile of geo.features) {
     const { ad, sehir } = tile.properties
-    if (!/^[a-zA-Z0-9_-]+$/.test(ad) || ids.has(ad) || tile.geometry.type !== 'Polygon' ||
-        tile.geometry.coordinates[0].length !== 5) fail()
+    if (
+      !/^[a-zA-Z0-9_-]+$/.test(ad) ||
+      ids.has(ad) ||
+      tile.geometry.type !== 'Polygon' ||
+      tile.geometry.coordinates[0].length !== 5
+    )
+      fail()
     ids.add(ad)
     counts.set(sehir, 1 + (counts.get(sehir) || 0))
   }
   const s = m.sahneler
-  if (![s.kare,s.yanlis,s.kacan].every(id => ids.has(id)) ||
-    !counts.has(s.sehir) || (s.zor && !counts.has(s.zor)) || m.sehirler.length !== counts.size ||
-    m.sehirler.some(c => counts.get(c.ad) !== c.adet)) fail()
+  if (
+    ![s.kare, s.yanlis, s.kacan].every((id) => ids.has(id)) ||
+    !counts.has(s.sehir) ||
+    (s.zor && !counts.has(s.zor)) ||
+    m.sehirler.length !== counts.size ||
+    m.sehirler.some((c) => counts.get(c.ad) !== c.adet)
+  )
+    fail()
   return { ...m, tiles: geo.features }
 }
 
