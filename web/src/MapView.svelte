@@ -161,7 +161,7 @@
   }
   .controls,
   .ramp,
-  :global(.city-marker) {
+  :global(.city-marker span) {
     background: var(--surface);
     color: var(--ink);
     border: 1px solid var(--line);
@@ -169,12 +169,36 @@
     box-shadow: var(--shadow);
   }
   :global(.city-marker) {
-    padding-inline: var(--s3);
-    font: 600 var(--sm) var(--sans);
-    max-width: min(38vw, 12rem);
-    overflow-wrap: anywhere;
-    text-align: center;
+    width: 13px;
+    min-block-size: 13px;
+    border: 2px solid white;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgb(169 75 9 / 0.2);
     text-decoration: none;
+  }
+  :global(.city-marker span) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    font: 600 0.82rem var(--sans);
+    white-space: nowrap;
+  }
+  :global(.city-marker:hover span),
+  :global(.city-marker:focus-visible span) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  :global(.city-marker b) {
+    background: var(--wash);
+    color: var(--accent);
+    font: 500 0.72rem var(--mono);
+    padding: 2px 5px;
+    border-radius: 4px;
   }
   :global(.city-marker[hidden]) {
     display: none;
@@ -229,14 +253,16 @@
     }
     .controls {
       inset-inline-end: var(--s2);
-      inset-block-start: 27%;
+      inset-block-start: var(--s2);
     }
   }
-  @media (max-width: 420px) {
-    :global(.city-marker) {
-      padding-inline: var(--s2);
-      font-size: var(--xs);
-      max-width: 44vw;
+  @container (max-width: 550px) {
+    :global(.city-marker span) {
+      padding: 7px;
+      font-size: 0.72rem;
+    }
+    :global(.city-marker b) {
+      display: none;
     }
   }
   @media (forced-colors: active) {

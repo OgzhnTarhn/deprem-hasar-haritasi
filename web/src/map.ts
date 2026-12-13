@@ -85,7 +85,7 @@ export function createMap(
     map.fitBounds(bounds(list), {
       padding: {
         left: pad,
-        right: pad,
+        right: width < 600 && !view.city ? Math.max(82, pad) : pad,
         top,
         bottom: Math.min(host.clientHeight * 0.32, bottom),
       },
@@ -155,12 +155,34 @@ export function createMap(
         )
         rasters.add(id)
       }
+    layoutCities()
+  }
+  function layoutCities() {
+    // Keep the dot on the geographic centre. Move just its label to avoid other labels and controls.
+    const occupied = [{ x: host.clientWidth - 36, y: 82, w: 64, h: 164 }]
+    const gap = 7
     for (const [i, marker] of markers.entries()) {
-      const count = view.tiles.filter((t) => t.properties.sehir === data.sehirler[i].ad).length
+      const city = data.sehirler[i]
+      const count = view.tiles.filter((t) => t.properties.sehir === city.ad).length
       const el = marker.getElement()
       el.hidden = map.getZoom() > 11 || Boolean(view.city) || count === 0
-      el.textContent = data.sehirler[i].ad + ' · ' + count
-      el.setAttribute('aria-label', el.textContent + ' kare')
+      if (el.hidden) continue
+      el.setAttribute('aria-label', city.ad + ' · ' + count + ' kare')
+      const label = el.querySelector('span')!
+      label.querySelector('b')!.textContent = String(count)
+      const { x, y } = map.project(city.merkez)
+      const w = label.offsetWidth
+      const h = label.offsetHeight
+      const right = host.clientWidth - (y < 200 ? 68 : 0)
+      const dx = Math.min(right - w / 2 - gap, Math.max(w / 2 + gap, x)) - x
+      const offsets = [-1, 1, -3, 3, -5, 5].map((n) => n * (h / 2 + 10))
+      const dy = offsets.find((offset) => {
+        const cy = y + offset
+        return cy > h / 2 && cy < host.clientHeight - h / 2 - 25 && !occupied.some((box) =>
+          Math.abs(x + dx - box.x) < (w + box.w) / 2 + gap && Math.abs(cy - box.y) < (h + box.h) / 2 + gap)
+      }) ?? offsets[0]
+      label.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`
+      occupied.push({ x: x + dx, y: y + dy, w, h })
     }
   }
   function update(next: View, first = false) {
@@ -239,7 +261,9 @@ export function createMap(
     for (const c of data.sehirler) {
       const el = document.createElement('a')
       el.className = 'city-marker'
-      el.textContent = c.ad + ' · ' + c.adet
+      const label = document.createElement('span')
+      label.append(c.ad, document.createElement('b'))
+      el.append(label)
       el.href = '#kesfet/' + encodeURIComponent(c.ad)
       markers.push(new maplibregl.Marker({ element: el }).setLngLat(c.merkez).addTo(map))
       el.setAttribute('role', 'link')
