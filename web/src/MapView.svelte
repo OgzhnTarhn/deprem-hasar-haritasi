@@ -106,9 +106,9 @@
     <div class="ramp"><span>Hasar oranı</span> %0 <i></i> %100</div>
   {/if}
   <div class="credits">
-    <a href="https://openfreemap.org/">OpenFreeMap</a>
-    <a href="https://openmaptiles.org/">© OpenMapTiles</a>
-    <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+    <a id="map-provider" href="https://openfreemap.org/">OpenFreeMap</a>
+    <a id="tile-provider" href="https://openmaptiles.org/">© OpenMapTiles</a>
+    <a id="map-copyright" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
   </div>
 </div>
 
@@ -124,6 +124,10 @@
     isolation: isolate;
     background: var(--wash);
     overflow: hidden;
+  }
+  :global(.maplibregl-canvas:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: -4px;
   }
   .loading,
   .offline {

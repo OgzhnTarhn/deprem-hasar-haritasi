@@ -1,4 +1,4 @@
-import maplibregl, { type GeoJSONSource, type LngLatBoundsLike, type Map as GlMap } from 'maplibre-gl'
+import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { image, type Tile, type Layer, type Bundle } from './data'
 
@@ -33,13 +33,28 @@ export function createMap(
     locale: { 'Map.Title': 'Hasar haritası' },
   })
   map.touchZoomRotate.disableRotation()
+  const pan: Record<string, [number, number]> = {
+    ArrowUp: [0, -96],
+    ArrowDown: [0, 96],
+    ArrowLeft: [-96, 0],
+    ArrowRight: [96, 0],
+  }
+  const canvas = map.getCanvas()
+  canvas.setAttribute('aria-label', 'Hasar haritası. Kaydırmak için ok tuşlarını kullanın.')
+  function panByKey(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey || event.altKey || !(event.key in pan)) return
+    if (view.selected && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return
+    event.preventDefault()
+    map.panBy(pan[event.key], { duration: reduced.matches ? 0 : 200 })
+  }
+  canvas.addEventListener('keydown', panByKey)
   const resize = new ResizeObserver(() => {
     map.resize()
   })
   resize.observe(host)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const markers: maplibregl.Marker[] = []
-  let timer = setTimeout(() => {
+  const timer = setTimeout(() => {
     if (alive && !loaded) failed()
   }, 15000)
   map.on('error', (event) => {
@@ -226,6 +241,7 @@ export function createMap(
     zoom: (dir: number) => map.zoomTo(map.getZoom() + dir, { duration: reduced.matches ? 0 : 250 }),
     destroy() {
       alive = false
+      canvas.removeEventListener('keydown', panByKey)
       clearTimeout(timer)
       resize.disconnect()
       map.remove()
