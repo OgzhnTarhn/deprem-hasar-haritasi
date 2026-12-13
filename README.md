@@ -12,9 +12,9 @@ ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
   `kiyas/ana_vs_referans.json` satırı).
 - **SAR dayanıklılığı fikri başlık metriğini değiştirmedi.** SAR artırımlı varyant ana modelle "eşit" çıktı
   (`kiyas/varyant_vs_ana.json`). Olumsuz sonucu da olduğu gibi yazıyoruz.
-- **Açık problem: hasar sınıfları.** Kazancın neredeyse tamamı sağlam binalardan geldi; hasarlı ve yıkık binalar
-  Türkiye'de hâlâ çok zor ([docs/durum.md](docs/durum.md)). Bunu hedefleyen few-shot ek deneyi hazır, sonucu
-  aşağıdaki ayrı tabloya düşecek.
+- **Türkiye'ye uyarlama en çok yıkık sınıfında işe yaradı.** Zero-shot deneyinde kazancın çoğu sağlam
+  binalardan gelmişti. [Ek deneyde](docs/bulgular.md#türkiye-few-shot-sonuçları) hasar hatalarına daha yüksek
+  ağırlık veren B, düz kayıpla eğitilen A'yı geçti. Hasarlı sınıfı iki modelde de zayıf kaldı.
 
 ## Bu projede neyi iyi yaptık
 
@@ -66,9 +66,9 @@ Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyi
 | bright_damageformer | zero_shot/test | [ZS-EVENT mIoU, kalibrasyon] | 40,44 | `ana/turkiye_kalibrasyon.json` |
 | bright_damageformer | zero_shot/test | [ZS-EVENT mIoU, nodata-yok] | 40,16 [39,25; 41,14] | `ana/turkiye_nodata-yok.json` |
 | BrightBaseline | zero_shot/val | [VAL13 mIoU, ema] | 74,55 | `ana/val13.json` |
-| referans | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | 3,24 | `kiyas/ana_vs_referans.json` |
-| ana | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | -0,09 | `kiyas/varyant_vs_ana.json` |
-| referans | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | 3,15 | `kiyas/varyant_vs_referans.json` |
+| ana − referans | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | 3,24 [2,27; 4,20] | `kiyas/ana_vs_referans.json` |
+| varyant − ana | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | -0,09 [-0,19; 0,04] | `kiyas/varyant_vs_ana.json` |
+| varyant − referans | zero_shot/test | [ZS-EVENT mIoU, eslestirilmis-fark] | 3,15 [2,15; 4,17] | `kiyas/varyant_vs_referans.json` |
 | bright_damageformer | zero_shot/val | [VAL13 mIoU, sicaklik] | 74,45 | `varyant/sicaklik.json` |
 | bright_damageformer | zero_shot/test | [ZS-EVENT mIoU, bina-maskeli] | 40,47 [39,57; 41,45] | `varyant/turkiye_bina-maskeli.json` |
 | bright_damageformer | zero_shot/test | [ZS-EVENT mIoU, bina-oylama] | 40,68 [39,68; 41,84] | `varyant/turkiye_bina-oylama.json` |
@@ -86,16 +86,35 @@ Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyi
 | bright_unet | zero_shot/val | [VAL13 mIoU, repro] | 70,69 | `yeniden-uretim/unet_val.json` |
 <!-- sonuclar:bitir -->
 
-### Few-shot ek deneyi
+## Türkiye'ye uyarlama
 
-Zero-shot sonuçları kesinleştikten sonra eklenen ayrı bir soru: Türkiye'nin küçük, kilitli bir bölgesinin etiketleri
-ve hasar sınıflarına kayıp ağırlığı, hasarlı ve yıkık binalardaki açığı kapatır mı? Türkiye 2 km bloklarla bölünür;
-her şehirden karelerin bir kısmı uyarlamaya, 0,5 km tampondan sonrası teste gider. İki kol ana modelden başlar,
-her adımda yarı Türkiye yarı 13 olay görür; A düz, B hasar ağırlıklı kayıpla eğitilir. Sonuçlar `[FS-EVENT mIoU]`
-etiketiyle bu ayrı tabloda raporlanır ve zero-shot sonuçlarıyla ya da 41,28 ile kıyaslanmaz
-([protokol §15](docs/protokol.md), [ADR-0008](docs/adr/0008-turkiye-few-shot-ek-deneyi.md)).
+İki kol da ana modelden başladı. A her sınıfa aynı ağırlığı verdi. B, hasarlı ve yıkık piksellerdeki
+hatalara daha yüksek ağırlık verdi. **B − A** bu değişikliğin etkisini ölçüyor. En büyük artış yıkık
+sınıfında görüldü. [Sınıf ve bina sonuçları](docs/bulgular.md#türkiye-few-shot-sonuçları) bu farkı ayrıntılandırıyor.
+
+Tablodaki `zs-ana`, ana modelin yalnız aynı test karelerindeki sonucudur. A ile arasındaki fark Türkiye
+etiketlerini ve ek eğitimi birlikte kapsar. `VAL13` satırları önceki olaylardaki doğrulamayı gösterir.
+Köşeli parantezlerde %95 güven aralıkları yer alır. [Protokol §15](docs/protokol.md) ve
+[ADR-0008](docs/adr/0008-turkiye-few-shot-ek-deneyi.md) deneyin kapsamını açıklar.
 
 <!-- fewshot:basla -->
+### Few-shot ek deneyi (Türkiye uyarlama etiketleri kullanılır; zero-shot ile ve 41,28 ile kıyaslanmaz)
+
+Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyin.
+
+| Model | Bölme | Metrik | Değer | Kaynak |
+| --- | --- | --- | --- | --- |
+| fewshot_a | fewshot/test | [FS-EVENT mIoU] | 47,63 [45,18; 50,56] | `fewshot/a/test.json` |
+| fewshot_b | fewshot/test | [FS-EVENT mIoU] | 48,68 [46,29; 50,98] | `fewshot/b/test.json` |
+| fewshot_a | fewshot/test | [FS-EVENT bina-makro-F1] | 40,73 | `fewshot/a/test_bina_f1.json` |
+| fewshot_a | zero_shot/val | [VAL13 mIoU, ema] | 74,24 | `fewshot/a/val13.json` |
+| fewshot_b | fewshot/test | [FS-EVENT bina-makro-F1] | 43,71 | `fewshot/b/test_bina_f1.json` |
+| fewshot_b | zero_shot/val | [VAL13 mIoU, ema] | 73,99 | `fewshot/b/val13.json` |
+| fewshot-a − zs-ana | fewshot/test | [FS-EVENT mIoU, eslestirilmis-fark] | 6,98 [4,39; 9,68] | `fewshot/kiyas/a_vs_zs-ana.json` |
+| fewshot-b − fewshot-a | fewshot/test | [FS-EVENT mIoU, eslestirilmis-fark] | 1,05 [0,29; 1,72] | `fewshot/kiyas/b_vs_a.json` |
+| fewshot-b − fewshot-a | fewshot/test | [FS-EVENT IoU, eslestirilmis-fark] | hasarlı 1,01 [0,33; 1,50] · yıkık 3,41 [1,04; 5,42] | `fewshot/kiyas/b_vs_a_siniflar.json` |
+| fewshot-b − zs-ana | fewshot/test | [FS-EVENT mIoU, eslestirilmis-fark] | 8,03 [5,21; 10,20] | `fewshot/kiyas/b_vs_zs-ana.json` |
+| zs-ana | fewshot/test | [FS-EVENT mIoU, zs-ana] | 40,65 [39,54; 41,77] | `fewshot/kiyas/zs_ana.json` |
 <!-- fewshot:bitir -->
 
 ## Hızlı başlangıç
@@ -111,8 +130,8 @@ Eğitim Colab'da, ince defterlerle yapılır; adımlar [docs/colab.md](docs/cola
 
 - **Zero-shot (bitti):** [notebooks/ana_egitim.ipynb](notebooks/ana_egitim.ipynb) önce ana, sonra varyant için ön kontrol →
   fine-tune → `sicaklik` → `final` çalıştırdı. Artık tarihî defterdir.
-- **Few-shot:** [notebooks/fewshot.ipynb](notebooks/fewshot.ipynb) `fewshot-kilidi` etiketi olmadan eğitime geçmez;
-  iki kolu eğitir, sonra test bölgesini model başına bir kez değerlendirir. Kıyaslar `uv run hasar fewshot-kiyas` ile.
+- **Few-shot da tamamlandı.** [Colab defteri](notebooks/fewshot.ipynb) iki kolu eğitti ve her birini kilitli
+  test bölgesinde bir kez değerlendirdi. `uv run hasar fewshot-kiyas` kayıtlı matrislerden kıyasları üretir.
 - **GPU:** A100 hedeflenir; Colab L4 verirse defter onu da kabul eder ve kapı 8 maliyeti çalışan karta göre hesaplar.
 - **Kilitler:** etiketleri kullanıcı yönetir; defter `origin/main` kullanır.
 

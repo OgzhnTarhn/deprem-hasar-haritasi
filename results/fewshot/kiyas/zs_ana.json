@@ -1,0 +1,24 @@
+{
+  "commit": "5748293aa9549c70963d37c7f7cead2cd24a2f37",
+  "config_hash": "fewshot-kiyas",
+  "created_at": "2026-12-13T17:48:46.589054+00:00",
+  "extra": {
+    "n_boot": 10000,
+    "seed": 0,
+    "source": "turkiye_kare_matrisleri_headline.npz",
+    "tiles": 641
+  },
+  "metric_tag": "[FS-EVENT mIoU, zs-ana]",
+  "model": "zs-ana",
+  "seed": 0,
+  "split": "fewshot/test",
+  "values": {
+    "ci_high_pct": 41.771753512644125,
+    "ci_low_pct": 39.5380354019015,
+    "iou_background_pct": 91.41039298598125,
+    "iou_damaged_pct": 2.8318760765317754,
+    "iou_destroyed_pct": 0.2930903298299875,
+    "iou_intact_pct": 68.05185578631585,
+    "miou_pct": 40.64680379466471
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "access": {
+    "commit": "0aa09ea9b895b9ca7121841b13c92505ca122ddc",
+    "tag": "fewshot-kilidi"
+  },
+  "model": "fewshot_b",
+  "run_id": "fewshot_b-e5384860f7dc",
+  "split_sha256": "31ae0187fb7ca85dbf9873ec940895e40e5fb13674bc8071f8c3e03e4ac74834",
+  "tiles": 641
+}

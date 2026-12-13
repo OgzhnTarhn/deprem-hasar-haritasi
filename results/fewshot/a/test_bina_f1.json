@@ -1,0 +1,29 @@
+{
+  "commit": "0aa09ea9b895b9ca7121841b13c92505ca122ddc",
+  "config_hash": "aeef6de3acc1",
+  "created_at": "2026-12-13T14:17:00.157642+00:00",
+  "extra": {
+    "access": {
+      "commit": "0aa09ea9b895b9ca7121841b13c92505ca122ddc",
+      "tag": "fewshot-kilidi"
+    },
+    "n_boot": 10000,
+    "run_id": "fewshot_a-aeef6de3acc1",
+    "seed": 0,
+    "split_sha256": "31ae0187fb7ca85dbf9873ec940895e40e5fb13674bc8071f8c3e03e4ac74834",
+    "tiles": 641,
+    "tiles_with_instances": 577
+  },
+  "metric_tag": "[FS-EVENT bina-makro-F1]",
+  "model": "fewshot_a",
+  "seed": 0,
+  "split": "fewshot/test",
+  "values": {
+    "buildings": 62636.0,
+    "f1_damaged_pct": 2.4888003982080638,
+    "f1_destroyed_pct": 25.44780728844966,
+    "f1_intact_pct": 94.25893031675746,
+    "macro_f1_pct": 40.73184600113839,
+    "missed": 3983.0
+  }
+}
