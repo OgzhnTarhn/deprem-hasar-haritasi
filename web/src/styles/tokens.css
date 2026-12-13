@@ -13,6 +13,7 @@
   --white: #ffffff;
   --danger: #a62636;
   --low: #f3e9d9;
+  --nodata: #b8b8b8;
   --shadow: 0 8px 24px rgb(28 25 23 / 0.1);
   --serif: 'Source Serif 4 Variable', Georgia, serif;
   --sans: 'Inter Variable', system-ui, sans-serif;
@@ -55,6 +56,9 @@
   --wash: #332e28;
   --line: #514c47;
   --danger: #ff9a9f;
+  --low: #3a342c;
+  --nodata: #6b655e;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.42);
 }
 @media (max-width: 767px) {
   :root {
