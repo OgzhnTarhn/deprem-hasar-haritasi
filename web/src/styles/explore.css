@@ -216,11 +216,28 @@
   border-top: 1px solid var(--line);
 }
 @media (min-width: 960px) {
-  .canvas-area.selected .controls {
-    inset-inline-end: min(38vw, 26rem);
+  .base-map {
+    left: min(32vw, 20rem);
   }
-  .canvas-area:not(.selected) .ramp {
-    left: 60%;
+  .canvas-area.selected .base-map {
+    right: min(30vw, 23rem);
+  }
+  .panel {
+    inset-block: 0;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .settings {
+    left: 0;
+    border-right: 1px solid var(--line);
+  }
+  .drawer {
+    right: 0;
+    width: min(30vw, 23rem);
+    border-left: 1px solid var(--line);
   }
 }
 @media (max-width: 959px) {

@@ -15,6 +15,7 @@ export function createMap(
   initial: View,
   ready: () => void,
   failed: () => void,
+  showImages: (visible: boolean) => void,
 ) {
   let view = initial
   let loaded = false
@@ -22,7 +23,7 @@ export function createMap(
   const map = new maplibregl.Map({
     container: host,
     style: 'https://tiles.openfreemap.org/styles/positron',
-    center: data.sehirler[0].merkez,
+    center: data.sehirler.find((c) => c.ad === initial.city)?.merkez ?? data.sehirler[0].merkez,
     zoom: 7,
     attributionControl: false,
     dragRotate: false,
@@ -50,15 +51,22 @@ export function createMap(
   canvas.addEventListener('keydown', panByKey)
   const resize = new ResizeObserver(() => {
     map.resize()
+    if (loaded && alive) fit(false)
   })
   resize.observe(host)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const markers: maplibregl.Marker[] = []
-  const timer = setTimeout(() => {
-    if (alive && !loaded) failed()
-  }, 15000)
+  // The local predictions remain usable even when the external basemap is unavailable.
+  let localOnly = false
+  function useLocalStyle() {
+    if (!alive || loaded) return
+    if (localOnly) return failed()
+    localOnly = true
+    map.setStyle({ version: 8, sources: {}, layers: [] }, { diff: false })
+  }
+  const timer = setTimeout(useLocalStyle, 6000)
   map.on('error', (event) => {
-    if (alive && !loaded && !('sourceId' in event)) failed()
+    if (!('sourceId' in event)) useLocalStyle()
   })
 
   function bounds(tiles: Tile[]): LngLatBoundsLike {
@@ -71,21 +79,18 @@ export function createMap(
     const selected = view.selected
     const list = selected ? [selected] : view.tiles.length ? view.tiles : data.tiles
     const width = host.clientWidth
-    const wide = !view.compact && width >= 960
-    const side = wide ? Math.min(374, width * 0.34) : 0
-    const right = wide && selected ? Math.min(424, width * 0.35) : 0
-    const pad = width < 600 ? (view.city ? 32 : Math.min(96, width * 0.26)) : 52
-    const top = Math.min(pad, host.clientHeight * 0.16)
-    const bottom = width < 600 && !view.compact ? 180 : 114
+    const pad = Math.min(width * 0.16, selected ? 32 : view.city ? 50 : 92)
+    const top = Math.min(56, host.clientHeight * 0.12)
+    const bottom = matchMedia('(max-width:959px)').matches && !view.compact ? 180 : 116
     map.fitBounds(bounds(list), {
       padding: {
-        left: side + pad,
-        right: right + pad,
+        left: pad,
+        right: pad,
         top,
         bottom: Math.min(host.clientHeight * 0.32, bottom),
       },
       maxZoom: selected ? 17.7 : 16,
-      duration: animate && !reduced.matches ? 1600 : 0,
+      duration: animate && !reduced.matches ? 650 : 0,
     })
   }
 
@@ -95,7 +100,8 @@ export function createMap(
     if (!loaded || !alive) return
     const viewport = map.getBounds()
     const wanted = new Map<string, { tile: Tile; layer: Layer }>()
-    if (map.getZoom() >= 15) {
+    showImages(map.getZoom() >= 15 || !!view.selected)
+    if (map.getZoom() >= 15 || view.selected) {
       const candidates = view.tiles.filter((t) => {
         const [sw, , ne] = t.geometry.coordinates[0]
         return (
@@ -105,9 +111,15 @@ export function createMap(
           ne[1] >= viewport.getSouth()
         )
       })
-      if (view.selected)
-        candidates.sort((a, b) => Number(b === view.selected) - Number(a === view.selected))
-      for (const tile of candidates.slice(0, 32)) {
+      if (view.selected && !candidates.includes(view.selected)) candidates.push(view.selected)
+      const center = map.getCenter()
+      function distance(tile: Tile) {
+        if (tile === view.selected) return -1
+        const [sw, , ne] = tile.geometry.coordinates[0]
+        return Math.hypot((sw[0] + ne[0]) / 2 - center.lng, (sw[1] + ne[1]) / 2 - center.lat)
+      }
+      candidates.sort((a, b) => distance(a) - distance(b))
+      for (const tile of candidates.slice(0, map.getZoom() >= 15 ? 20 : 1)) {
         const layers: Layer[] =
           view.layer === 'tahmin' || view.layer === 'etiket' ? ['once', view.layer] : [view.layer]
         for (const layer of layers) wanted.set('tile-' + tile.properties.ad + '-' + layer, { tile, layer })
@@ -153,9 +165,10 @@ export function createMap(
   }
   function update(next: View, first = false) {
     const changed = view.city !== next.city || view.selected !== next.selected || view.tiles !== next.tiles
+    const colorChanged = (view.layer === 'etiket') !== (next.layer === 'etiket')
     view = next
     if (!loaded) return
-    if (first || changed) {
+    if (first || changed || colorChanged) {
       const source = map.getSource('features') as GeoJSONSource
       source.setData({
         type: 'FeatureCollection',
@@ -165,16 +178,17 @@ export function createMap(
           properties: {
             ad: properties.ad,
             sehir: properties.sehir,
-            hasar_orani: properties.hasar_orani ?? -1,
+            hasar_orani: (view.layer === 'etiket' ? properties.etiket_hasar_orani : properties.hasar_orani) ?? -1,
           },
         })),
       })
       map.setFilter('selection', ['==', 'ad', view.selected?.properties.ad || ''])
-      fit(!first)
+      if (first || changed) fit(!first)
     }
     refreshImages()
   }
-  map.once('load', () => {
+  // Do not wait for every remote font and basemap tile before showing local data.
+  map.once('style.load', () => {
     if (!alive) return
     clearTimeout(timer)
     map.addSource('features', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })

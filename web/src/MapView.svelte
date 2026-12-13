@@ -3,6 +3,7 @@
   import { route, percent, shortId, type Bundle, type Tile, type Layer } from './data'
   import type { MapController } from './map'
   import Icon from './Icon.svelte'
+  import Legend from './Legend.svelte'
   let {
     data,
     tiles,
@@ -23,6 +24,7 @@
   let status = $state<'loading' | 'ready' | 'failed'>('loading')
   let attempt = $state(0)
   let near = $state(false)
+  let imagesVisible = $state(false)
   onMount(() => {
     const observer = new IntersectionObserver(
       ([e]) => {
@@ -55,6 +57,7 @@
             if (active) status = 'ready'
           },
           failed,
+          (visible) => (imagesVisible = visible),
         )
         controller = current
       })
@@ -103,7 +106,13 @@
         ><Icon name="cross" /></button
       >
     </div>
-    <div class="ramp"><span>Hasar oranı</span> %0 <i></i> %100</div>
+    <div class="ramp">
+      {#if imagesVisible}
+        <Legend {data} {layer} />
+      {:else}
+        <span>{layer === 'etiket' ? 'Etiket' : 'Tahmin'} · Hasar oranı</span> %0 <i></i> %100
+      {/if}
+    </div>
   {/if}
   <div class="credits">
     <a id="map-provider" href="https://openfreemap.org/">OpenFreeMap</a>
@@ -122,7 +131,11 @@
   }
   .map {
     isolation: isolate;
-    background: var(--wash);
+    background-color: var(--wash);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    container-type: inline-size;
     overflow: hidden;
   }
   :global(.maplibregl-canvas:focus-visible) {
@@ -145,9 +158,6 @@
   }
   .offline .stack {
     gap: var(--s2);
-  }
-  .offline:not(.compact .offline) {
-    padding-inline-start: min(33vw, 24rem);
   }
   .controls,
   .ramp,
@@ -183,10 +193,14 @@
     display: flex;
     align-items: center;
     gap: var(--s2);
-    white-space: nowrap;
     padding: var(--s2) var(--s3);
     font-size: var(--xs);
+    max-width: calc(100% - 12px);
+    width: max-content;
+    text-align: center;
+    white-space: normal;
   }
+  .ramp :global(p) { max-width: 30ch; }
   i {
     display: block;
     width: var(--s16);
