@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { image, route, number, shortId, type Bundle, type Layer } from './data'
-  import { copy, github } from './content/tr'
+  import { image, route, number, percent, shortId, type Bundle, type Layer } from './data'
+  import { copy, github, labels } from './content/tr'
+  import { getTheme, applyTheme, type Theme } from './theme'
   import Compare from './Compare.svelte'
   import Viewer from './Viewer.svelte'
   import LayerPicker from './LayerPicker.svelte'
@@ -15,6 +16,7 @@
   const getTile = (name: string) => data.tiles.find((t) => t.properties.ad === name)!
   const hero = $derived(getTile(data.sahneler.kare))
   let layer = $state<Layer>('tahmin')
+  let theme = $state<Theme>(getTheme())
   let full = $state(false)
   let menu = $state(false)
   let active = $state('hikaye')
@@ -33,11 +35,17 @@
     ['yontem', 'Yöntem'],
   ]
   const samples = $derived([
-    [data.sahneler.yanlis, 'Yanlış alarm'],
-    [data.sahneler.kacan, 'Kaçırılan yıkım'],
-  ])
+    [data.sahneler.yanlis, 'Yanlış alarm', copy.falseAlarm],
+    [data.sahneler.kacan, 'Kaçırılan yıkım', copy.missedCollapse],
+  ] as const)
   let trigger: HTMLButtonElement
   onMount(() => {
+    theme = getTheme()
+    const syncTheme = (e: Event) => {
+      const next = (e as CustomEvent<Theme>).detail
+      theme = next === 'dark' || next === 'light' ? next : getTheme()
+    }
+    window.addEventListener('themechange', syncTheme)
     const scenes = new IntersectionObserver(
       (entries) => {
         for (const e of entries)
@@ -54,6 +62,7 @@
     document.querySelectorAll('[data-scene]').forEach((el) => scenes.observe(el))
     document.querySelectorAll('[data-section]').forEach((el) => chapters.observe(el))
     return () => {
+      window.removeEventListener('themechange', syncTheme)
       scenes.disconnect()
       chapters.disconnect()
     }
@@ -93,9 +102,20 @@
           onclick={() => (menu = false)}>{text}</a
         >{/each}
     </nav>
-    <a class="action" href="#kesfet"
-      ><Icon name="map" size={18} /><span>Haritayı keşfet</span><span class="brief">Keşfet</span></a
-    >
+    <div class="top-actions">
+      <button
+        type="button"
+        class="icon theme-toggle"
+        aria-label={theme === 'dark' ? copy.themeLight : copy.themeDark}
+        title={theme === 'dark' ? copy.themeLight : copy.themeDark}
+        onclick={() => applyTheme(theme === 'dark' ? 'light' : 'dark')}
+      >
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+      </button>
+      <a class="action" href="#kesfet"
+        ><Icon name="map" size={18} /><span>Haritayı keşfet</span><span class="brief">Keşfet</span></a
+      >
+    </div>
   </div>
 </header>
 <main id="hikaye" tabindex="-1">
@@ -105,13 +125,20 @@
       <h1>Depremin izini<br /><em>radarla</em> sürmek</h1>
       <p>{copy.intro}</p>
       <div class="facts">
-        <span><b>{data.sehirler.length}</b> şehir</span><span
-          ><b>{data.tiles.length}</b> {data.ornek ? 'örnek kare' : 'test karesi'}</span
-        >
+        <div class="fact"><b>{data.sehirler.length}</b><span>şehir</span></div>
+        <div class="fact">
+          <b>{data.tiles.length}</b><span>{data.ornek ? 'örnek kare' : 'test karesi'}</span>
+        </div>
         {#if data.sonuc}
-          <span title={data.sonuc.metric_tag}><b>{number(data.sonuc.miou_pct)}</b> B modeli · mIoU</span>
+          <div class="fact fact-metric">
+            <div class="fact-head">
+              <b>{number(data.sonuc.miou_pct)}</b>
+              <span class="mono badge">{data.sonuc.metric_tag}</span>
+            </div>
+            <span>B modeli · %95 aralık {number(data.sonuc.ci_low_pct)} – {number(data.sonuc.ci_high_pct)}</span>
+          </div>
         {:else}
-          <span class="note"><Icon name="info" size={15} />Temsilî veri</span>
+          <div class="fact note"><Icon name="info" size={15} /><span>Temsilî veri</span></div>
         {/if}
       </div>
       <div class="hero-links">
@@ -175,7 +202,12 @@
         <a href={route(item.ad)}>
           <img loading="lazy" alt="" src={image(preview, 'kucuk')} />
           <strong>{item.ad}</strong>
-          <small>{item.adet} kare</small>
+          <div class="city-meta">
+            <small>{item.adet} kare</small>
+            {#if item.miou_pct != null}
+              <span class="badge city-miou">{number(item.miou_pct)} mIoU</span>
+            {/if}
+          </div>
           <Icon name="arrow" size={16} />
         </a>
       {/each}
@@ -186,16 +218,27 @@
     <div>
       {#each citySteps as name, i}
         {@const item = data.sehirler.find((c) => c.ad === name)}
-        <article class="chapter" data-scene={i}>
-          <div class="eyebrow">
-            {data.ornek
-              ? 'ÖRNEK VERİ'
-              : i === 0
-                ? 'TEST BÖLGESİ'
-                : i === 1
-                  ? 'YIKIMIN YOĞUNLAŞTIĞI ŞEHİR'
-                  : 'MODELİN EN ÇOK ZORLANDIĞI ŞEHİR'}
-          </div>
+        <article class="chapter" class:current={cityIndex === i} data-scene={i}>
+          <button
+            type="button"
+            class="chapter-step"
+            aria-pressed={cityIndex === i}
+            aria-label={`${name || 'Tüm şehirler'} adımını haritada göster (${i + 1} / ${citySteps.length})`}
+            onclick={() => (cityIndex = i)}
+          >
+            <span class="step-count mono"
+              >{String(i + 1).padStart(2, '0')} / {String(citySteps.length).padStart(2, '0')}</span
+            >
+            <span class="eyebrow">
+              {data.ornek
+                ? 'ÖRNEK VERİ'
+                : i === 0
+                  ? 'TEST BÖLGESİ'
+                  : i === 1
+                    ? 'YIKIMIN YOĞUNLAŞTIĞI ŞEHİR'
+                    : 'MODELİN EN ÇOK ZORLANDIĞI ŞEHİR'}
+            </span>
+          </button>
           <h2>{name || 'Şehirlere yakından bakın'}</h2>
           {#if item}
             <p>
@@ -223,7 +266,7 @@
   <section class="section wrap" data-section="sehirler">
     <div class="between">
       <h2>Bir kare, iki görüntü</h2>
-      <LayerPicker bind:layer />
+      <LayerPicker bind:layer subset={['tahmin', 'etiket', 'belirsizlik']} />
     </div>
     <div class="between">
       <p>Çizgiyi sürükleyin veya ok tuşlarını kullanın. Sağda seçtiğiniz katmanı göreceksiniz.</p>
@@ -244,10 +287,21 @@
       </div>
     </div>
     <div class="pair errors">
-      {#each samples as [name, title]}
+      {#each samples as [name, title, note]}
         {@const tile = getTile(name)}
-        <article class="stack">
+        <article class="stack error-card">
           <h3>{title}</h3>
+          <p class="error-note">{note}</p>
+          <div class="error-metrics">
+            <div>
+              <span class="meta">Tahmin</span>
+              <strong>{percent(tile.properties.hasar_orani)}</strong>
+            </div>
+            <div>
+              <span class="meta">Gerçek etiket</span>
+              <strong>{percent(tile.properties.etiket_hasar_orani)}</strong>
+            </div>
+          </div>
           <div class="masks">
             {#each ['tahmin', 'etiket'] as kind}
               {@const caption = kind === 'tahmin' ? 'Tahmin' : 'Gerçek etiket'}
@@ -304,10 +358,51 @@
                 <a href={github + '/blob/main/' + diff.kaynak}>Kıyas kaydı</a>
               </div>
             {/each}
-            {#if data.sonuc?.bina}<p>
-                {number(data.sonuc.bina.macro_f1_pct)}
-                {data.sonuc.bina.metric_tag}
-              </p>{/if}
+            {#if data.sonuc?.bina}
+              {@const bina = data.sonuc.bina}
+              <div class="bina-panel stack">
+                <div class="bina-head">
+                  <strong>Bina düzeyi makro F1 · {number(bina.macro_f1_pct)}</strong>
+                  <span class="mono badge">{bina.metric_tag}</span>
+                </div>
+                <div class="bina-grid">
+                  {#if bina.buildings != null}
+                    <div>
+                      <span class="meta">Değerlendirilen bina</span>
+                      <strong>{bina.buildings.toLocaleString('tr-TR')}</strong>
+                    </div>
+                  {/if}
+                  {#if bina.missed != null}
+                    <div>
+                      <span class="meta">Kaçırılan bina</span>
+                      <strong>{bina.missed.toLocaleString('tr-TR')}</strong>
+                    </div>
+                  {/if}
+                  {#if bina.f1_intact_pct != null}
+                    <div>
+                      <span class="meta">{labels.saglam} F1</span>
+                      <strong>{number(bina.f1_intact_pct)}</strong>
+                    </div>
+                  {/if}
+                  {#if bina.f1_damaged_pct != null}
+                    <div>
+                      <span class="meta">{labels.hasarli} F1</span>
+                      <strong>{number(bina.f1_damaged_pct)}</strong>
+                    </div>
+                  {/if}
+                  {#if bina.f1_destroyed_pct != null}
+                    <div>
+                      <span class="meta">{labels.yikik} F1</span>
+                      <strong>{number(bina.f1_destroyed_pct)}</strong>
+                    </div>
+                  {/if}
+                </div>
+                <p class="meta">{copy.buildingNote}</p>
+                {#if bina.kaynak}
+                  <a href={github + '/blob/main/' + bina.kaynak}>Bina F1 kaydı</a>
+                {/if}
+              </div>
+            {/if}
           </div>
         </details>
       </div>
@@ -333,9 +428,19 @@
   </div>
   <label
     >Görünüm
-    <select onchange={(e) => (document.documentElement.dataset.theme = e.currentTarget.value)}>
+    <select value={theme} onchange={(e) => applyTheme(e.currentTarget.value as Theme)}>
       <option value="light">Açık</option><option value="dark">Koyu</option>
     </select>
   </label>
 </footer>
-{#if full}<Viewer {data} tile={hero} bind:layer close={() => (full = false)} />{/if}
+{#if full}
+  <Viewer
+    {data}
+    tile={hero}
+    bind:layer
+    close={() => {
+      full = false
+      if (layer !== 'tahmin' && layer !== 'etiket' && layer !== 'belirsizlik') layer = 'tahmin'
+    }}
+  />
+{/if}

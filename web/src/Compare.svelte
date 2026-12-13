@@ -9,12 +9,14 @@
     hero = false,
     expand,
     full = false,
+    maskOpacity = 0.72,
   }: {
     tile: Tile
     layer?: Layer
     hero?: boolean
     expand?: () => void
     full?: boolean
+    maskOpacity?: number
   } = $props()
   let split = $state(51)
   let playing = $state(false)
@@ -70,6 +72,7 @@
       {#if comparison !== 'sonra'}
         <img
           class:mask
+          style:opacity={mask ? maskOpacity : undefined}
           alt={name + ' · ' + layers[comparison]}
           src={image(tile, comparison)}
           onerror={() => (failed = true)}
@@ -79,7 +82,7 @@
   {/key}
   <div class="tags" aria-hidden="true">
     <span>Önce <b>· Optik</b></span>
-    <span>Sonra <b>· {caption}</b></span>
+    <span><b>Sonra · </b>{caption}</span>
   </div>
   <div class="divider"><span><Icon name="slider" size={26} /></span></div>
   <input
@@ -158,7 +161,7 @@
     clip-path: inset(0 0 0 var(--split));
   }
   .mask {
-    opacity: 0.73;
+    opacity: 0.72;
   }
   .tags {
     position: absolute;
@@ -166,6 +169,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--s1);
+    pointer-events: none;
   }
   .tags span,
   .icon {
@@ -185,11 +189,12 @@
   .divider {
     position: absolute;
     inset-block: 0;
-    left: var(--split);
+    inset-inline-start: var(--split);
     width: 3px;
     background: white;
     transform: translateX(-50%);
     box-shadow: 0 0 6px #0006;
+    pointer-events: none;
   }
   .divider span {
     position: absolute;
@@ -223,10 +228,10 @@
     background: var(--black);
   }
   .enlarge {
-    right: var(--s3);
+    inset-inline-end: var(--s3);
   }
   .speed {
-    left: var(--s3);
+    inset-inline-start: var(--s3);
   }
   .failure {
     background: var(--wash);
