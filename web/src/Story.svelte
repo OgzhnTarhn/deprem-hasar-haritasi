@@ -27,8 +27,9 @@
   let city = $derived(citySteps[cityIndex])
   let visible = $derived(data.tiles.filter((t) => !city || t.properties.sehir === city))
   const links = [
-    ['hikaye', 'Hikâye'],
+    ['hikaye', 'Genel bakış'],
     ['sehirler', 'Şehirler'],
+    ['sonuclar', 'Sonuçlar'],
     ['yontem', 'Yöntem'],
   ]
   const samples = $derived([
@@ -75,7 +76,7 @@
 <header class="mast">
   <div class="wrap top">
     <a class="brand" href="#hikaye" onclick={() => (menu = false)}
-      ><Icon name="stack" size={29} />Deprem Hasar Haritası</a
+      ><Icon name="radar" size={33} />Deprem Hasar Haritası</a
     >
     <button
       class="icon menu"
@@ -93,7 +94,7 @@
         >{/each}
     </nav>
     <a class="action" href="#kesfet"
-      ><span>Haritayı keşfet</span><span class="brief">Keşfet</span><Icon name="arrow" size={18} /></a
+      ><Icon name="map" size={18} /><span>Haritayı keşfet</span><span class="brief">Keşfet</span></a
     >
   </div>
 </header>
@@ -103,16 +104,20 @@
       <div class="eyebrow">{copy.event}</div>
       <h1>Depremin izini<br /><em>radarla</em> sürmek</h1>
       <p>{copy.intro}</p>
-      {#if data.sonuc}<div class="result"><Score {data} /></div>{/if}
       <div class="facts">
         <span><b>{data.sehirler.length}</b> şehir</span><span
           ><b>{data.tiles.length}</b> {data.ornek ? 'örnek kare' : 'test karesi'}</span
         >
-        <span class="note"
-          >{#if data.ornek}<Icon name="info" size={15} />Temsilî veri{:else}Eğitim dışı kareler{/if}</span
-        >
+        {#if data.sonuc}
+          <span title={data.sonuc.metric_tag}><b>{number(data.sonuc.miou_pct)}</b> B modeli · mIoU</span>
+        {:else}
+          <span class="note"><Icon name="info" size={15} />Temsilî veri</span>
+        {/if}
       </div>
-      <a class="read" href="#radar"><span><Icon name="down" size={17} /></span>Hikâyeye başla</a>
+      <div class="hero-links">
+        <a class="action" href={route(hero.properties.sehir, hero)}>Kareyi haritada aç <Icon name="arrow" size={19} /></a>
+        <a class="read" href="#radar">Neden radar? <Icon name="down" size={17} /></a>
+      </div>
     </div>
     <figure class="hero-media">
       <Compare
@@ -158,7 +163,25 @@
       {/each}
     </div>
   </section>
-  <section class="cities wrap" id="sehirler" data-section="sehirler" aria-label="Şehirler">
+  <section class="city-index wrap" id="sehirler" data-section="sehirler" aria-label="Şehir seçimi">
+    <div class="between">
+      <h2>Şehirleri keşfet</h2>
+      <a href="#kesfet">Tüm kareler <Icon name="arrow" size={17} /></a>
+    </div>
+    <div class="city-grid">
+      {#each data.sehirler as item}
+        {@const preview = data.tiles.filter((t) => t.properties.sehir === item.ad)
+          .sort((a,b) => b.properties.piksel.yikik - a.properties.piksel.yikik)[0]}
+        <a href={route(item.ad)}>
+          <img loading="lazy" alt="" src={image(preview, 'kucuk')} />
+          <strong>{item.ad}</strong>
+          <small>{item.adet} kare</small>
+          <Icon name="arrow" size={16} />
+        </a>
+      {/each}
+    </div>
+  </section>
+  <section class="cities wrap" data-section="sehirler" aria-label="Şehirler">
     <div class="map-sticky"><MapView {data} tiles={visible} {city} compact /></div>
     <div>
       {#each citySteps as name, i}
@@ -208,15 +231,15 @@
     </div>
     <div class="wide"><Compare tile={hero} {layer} expand={() => (full = true)} /></div>
   </section>
-  <section class="section wrap" data-section="sehirler">
+  <section class="section wrap" id="sonuclar" data-section="sonuclar">
     <div class="section-intro">
-      <h2>Nerede yanılıyor?</h2>
       <div class="stack">
-        <p>
-          Hasarlı ve yıkık binaları ayırmak güç. Model sağlam bir yapıyı yıkık işaretleyebilir veya yıkılmış
-          bir binayı gözden kaçırabilir.
-        </p>
-        {#if data.ornek}<p class="note">{copy.example}</p>{/if}
+        <div class="eyebrow">{data.ornek ? 'Örnek veri' : 'DamageFormer · B modeli'}</div>
+        <h2>Nerede yanılıyor?</h2>
+        {#if data.sonuc}<Score {data} />{/if}
+      </div>
+      <div class="stack">
+        <p>{data.ornek ? copy.example : 'B modeli en iyi sağlam binaları ayırt etti. En düşük puanı hasarlı sınıfında aldı. Aşağıdaki iki karede yıkım tahminini referans etiketle karşılaştırabilirsiniz.'}</p>
         <Score {data} bars onlyBars />
       </div>
     </div>

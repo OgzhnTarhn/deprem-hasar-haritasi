@@ -10,7 +10,7 @@ export const github = 'https://github.com/OgzhnTarhn/deprem-hasar-haritasi'
 export const copy = {
   event: '6 ŞUBAT 2023 · KAHRAMANMARAŞ DEPREMLERİ',
   intro:
-    'Deprem öncesi optik görüntülerle deprem sonrası radar verilerini karşılaştırarak binalardaki hasarı inceledik.',
+    'Deprem öncesi uydu görüntüleriyle deprem sonrası radar verilerini karşılaştırın. Modelin hangi binalarda hasar öngördüğünü haritada inceleyin.',
   example: 'Görüntüler ve işaretler temsilîdir. Gerçek hasar durumunu göstermez.',
   radar:
     'Radar kendi sinyalini gönderir ve yüzeyden geri dönen yankıyı ölçer. Bu sayede gece ve bulutlu havada da görüntü alabiliriz.',
