@@ -11,6 +11,7 @@
     selected,
     layer = 'tahmin',
     compact = false,
+    maskOpacity = 0.72,
   }: {
     data: Bundle
     tiles: Tile[]
@@ -18,6 +19,7 @@
     selected?: Tile
     layer?: Layer
     compact?: boolean
+    maskOpacity?: number
   } = $props()
   let host: HTMLDivElement
   let controller = $state.raw<MapController>()
@@ -25,6 +27,7 @@
   let attempt = $state(0)
   let near = $state(false)
   let imagesVisible = $state(false)
+  let hovered = $state<Tile | null>(null)
   onMount(() => {
     const observer = new IntersectionObserver(
       ([e]) => {
@@ -52,23 +55,25 @@
         current = createMap(
           host,
           data,
-          { tiles, city, selected, layer, compact },
+          { tiles, city, selected, layer, compact, maskOpacity },
           () => {
             if (active) status = 'ready'
           },
           failed,
           (visible) => (imagesVisible = visible),
+          (tile) => (hovered = tile),
         )
         controller = current
       })
       .catch(failed)
     return () => {
       active = false
+      hovered = null
       current?.destroy()
       controller = undefined
     }
   })
-  $effect(() => controller?.update({ tiles, city, selected, layer, compact }))
+  $effect(() => controller?.update({ tiles, city, selected, layer, compact, maskOpacity }))
 </script>
 
 <div class="map" class:compact style:--middle={data.palet.hasarli} style:--high={data.palet.yikik}>
@@ -95,6 +100,16 @@
   {:else if status === 'loading'}
     <div class="loading" role="status">Harita yükleniyor…</div>
   {:else}
+    {#if hovered && !imagesVisible}
+      <div class="hover-tip" aria-hidden="true">
+        <strong>{hovered.properties.sehir} · Kare {shortId(hovered)}</strong>
+        <span
+          >Tahmin {percent(hovered.properties.hasar_orani)} · Etiket {percent(
+            hovered.properties.etiket_hasar_orani,
+          )}</span
+        >
+      </div>
+    {/if}
     <div class="controls">
       <button class="icon" aria-label="Yakınlaştır" onclick={() => controller?.zoom(1)}
         ><Icon name="plus" /></button
@@ -110,7 +125,19 @@
       {#if imagesVisible}
         <Legend {data} {layer} />
       {:else}
-        <span>{layer === 'etiket' ? 'Etiket' : 'Tahmin'} · Hasar oranı</span> %0 <i></i> %100
+        <span>{layer === 'etiket' ? 'Etiket' : 'Tahmin'} · Hasar oranı</span>
+        <div class="scale">
+          <i class="bar" aria-hidden="true"></i>
+          <div class="ticks" aria-hidden="true">
+            <span style="inset-inline-start: 0%">%0</span>
+            <span class="mid" style="inset-inline-start: 25%">%15</span>
+            <span class="mid" style="inset-inline-start: 50%">%30</span>
+            <span style="inset-inline-end: 0%">%60+</span>
+          </div>
+        </div>
+        {#if !compact}
+          <span class="nodata"><i class="swatch" aria-hidden="true"></i>Bina yok</span>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -161,6 +188,7 @@
   }
   .controls,
   .ramp,
+  .hover-tip,
   :global(.city-marker span) {
     background: var(--surface);
     color: var(--ink);
@@ -171,11 +199,15 @@
   :global(.city-marker) {
     width: 13px;
     min-block-size: 13px;
-    border: 2px solid white;
+    border: 2px solid var(--surface);
     background: var(--accent);
     border-radius: 50%;
     box-shadow: 0 0 0 4px rgb(169 75 9 / 0.2);
     text-decoration: none;
+  }
+  :global(.city-marker:hover),
+  :global(.city-marker:focus-visible) {
+    z-index: 3;
   }
   :global(.city-marker span) {
     position: absolute;
@@ -203,6 +235,25 @@
   :global(.city-marker[hidden]) {
     display: none;
   }
+  .hover-tip {
+    position: absolute;
+    inset-inline-start: var(--s4);
+    inset-block-start: var(--s4);
+    z-index: 2;
+    pointer-events: none;
+    display: grid;
+    gap: 2px;
+    padding: var(--s2) var(--s3);
+    font-size: var(--xs);
+    line-height: 1.35;
+    max-width: calc(100% - 5.5rem);
+  }
+  .hover-tip strong {
+    font-weight: 600;
+  }
+  .hover-tip span {
+    color: var(--ink-2);
+  }
   .controls {
     position: absolute;
     inset-inline-end: var(--s4);
@@ -212,11 +263,13 @@
   .ramp {
     position: absolute;
     inset-block-end: var(--s12);
-    left: 50%;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: var(--s2);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s2) var(--s3);
     padding: var(--s2) var(--s3);
     font-size: var(--xs);
     max-width: calc(100% - 12px);
@@ -225,11 +278,47 @@
     white-space: normal;
   }
   .ramp :global(p) { max-width: 30ch; }
-  i {
+  .scale {
+    display: grid;
+    gap: 3px;
+    width: 9.5rem;
+  }
+  .bar {
     display: block;
-    width: var(--s16);
+    width: 100%;
     height: var(--s2);
-    background: linear-gradient(to right, var(--low), var(--middle), var(--high));
+    border-radius: 999px;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    background: linear-gradient(to right, var(--low) 0%, #f0c475 25%, var(--middle) 50%, var(--high) 100%);
+  }
+  .ticks {
+    position: relative;
+    height: 0.85rem;
+    font: 500 0.65rem/1 var(--mono);
+    color: var(--ink-2);
+  }
+  .ticks span {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+  }
+  .ticks .mid {
+    transform: translateX(-50%);
+  }
+  .nodata {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.68rem;
+    height: 0.68rem;
+    border-radius: 0.15rem;
+    border: 1px solid rgb(0 0 0 / 0.16);
+    background: var(--nodata, #b8b8b8);
   }
   .credits {
     position: absolute;
@@ -250,6 +339,10 @@
   @media (max-width: 959px) {
     .map .offline {
       padding: var(--s5) var(--s4) var(--s16);
+    }
+    .hover-tip {
+      inset-inline-start: var(--s2);
+      inset-block-start: var(--s2);
     }
     .controls {
       inset-inline-end: var(--s2);

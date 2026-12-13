@@ -8,6 +8,7 @@ export interface View {
   selected?: Tile
   layer: Layer
   compact: boolean
+  maskOpacity: number
 }
 export function createMap(
   host: HTMLElement,
@@ -16,6 +17,7 @@ export function createMap(
   ready: () => void,
   failed: () => void,
   showImages: (visible: boolean) => void,
+  onHover?: (tile: Tile | null) => void,
 ) {
   let view = initial
   let loaded = false
@@ -51,7 +53,7 @@ export function createMap(
   canvas.addEventListener('keydown', panByKey)
   const resize = new ResizeObserver(() => {
     map.resize()
-    if (loaded && alive) fit(false)
+    if (loaded && alive) layoutCities()
   })
   resize.observe(host)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -147,7 +149,7 @@ export function createMap(
             source: id,
             type: 'raster',
             paint: {
-              'raster-opacity': layer === 'tahmin' || layer === 'etiket' ? 0.7 : 1,
+              'raster-opacity': layer === 'tahmin' || layer === 'etiket' ? (view.maskOpacity ?? 0.72) : 1,
               'raster-fade-duration': 0,
             },
           },
@@ -173,7 +175,7 @@ export function createMap(
       const { x, y } = map.project(city.merkez)
       const w = label.offsetWidth
       const h = label.offsetHeight
-      const right = host.clientWidth - (y < 200 ? 68 : 0)
+      const right = host.clientWidth - (y < 210 ? 74 : 8)
       const dx = Math.min(right - w / 2 - gap, Math.max(w / 2 + gap, x)) - x
       const offsets = [-1, 1, -3, 3, -5, 5].map((n) => n * (h / 2 + 10))
       const dy = offsets.find((offset) => {
@@ -185,9 +187,59 @@ export function createMap(
       occupied.push({ x: x + dx, y: y + dy, w, h })
     }
   }
+  function readThemeColors() {
+    const styles = getComputedStyle(host)
+    const dark = document.documentElement.dataset.theme === 'dark'
+    const low = styles.getPropertyValue('--low').trim() || (dark ? '#3a342c' : '#f3e9d9')
+    const nodata = styles.getPropertyValue('--nodata').trim() || (dark ? '#6b655e' : '#b8b8b8')
+    const accent = styles.getPropertyValue('--accent').trim() || (dark ? '#ffaf70' : '#a34808')
+    return { low, nodata, accent }
+  }
+  function areaFillColor(): maplibregl.ExpressionSpecification {
+    const { low, nodata } = readThemeColors()
+    const ratio: maplibregl.ExpressionSpecification = ['number', ['get', 'hasar_orani'], -1]
+    return [
+      'case',
+      ['<', ratio, 0],
+      nodata,
+      [
+        'interpolate',
+        ['linear'],
+        ratio,
+        0,
+        low,
+        0.15,
+        '#f0c475',
+        0.3,
+        data.palet.hasarli,
+        0.6,
+        data.palet.yikik,
+      ],
+    ]
+  }
+  let hoveredAd = ''
+  function clearHover() {
+    map.getCanvas().style.cursor = ''
+    if (!hoveredAd) return
+    hoveredAd = ''
+    if (map.getLayer('hover-outline')) map.setFilter('hover-outline', ['==', 'ad', ''])
+    onHover?.(null)
+  }
+  const themeObserver = new MutationObserver(() => {
+    if (!alive || !loaded) return
+    const { accent } = readThemeColors()
+    if (map.getLayer('areas')) map.setPaintProperty('areas', 'fill-color', areaFillColor())
+    if (map.getLayer('hover-outline')) map.setPaintProperty('hover-outline', 'line-color', accent)
+  })
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  })
   function update(next: View, first = false) {
     const changed = view.city !== next.city || view.selected !== next.selected || view.tiles !== next.tiles
     const colorChanged = (view.layer === 'etiket') !== (next.layer === 'etiket')
+    const layerChanged = view.layer !== next.layer
+    const opacityChanged = view.maskOpacity !== next.maskOpacity
     view = next
     if (!loaded) return
     if (first || changed || colorChanged) {
@@ -204,35 +256,33 @@ export function createMap(
           },
         })),
       })
-      map.setFilter('selection', ['==', 'ad', view.selected?.properties.ad || ''])
+      const selectedAd = view.selected?.properties.ad || ''
+      map.setFilter('selection-halo', ['==', 'ad', selectedAd])
+      map.setFilter('selection', ['==', 'ad', selectedAd])
+      if (hoveredAd && !view.tiles.some((t) => t.properties.ad === hoveredAd)) clearHover()
       if (first || changed) fit(!first)
     }
-    refreshImages()
+    if (opacityChanged) {
+      for (const id of rasters) {
+        if ((id.endsWith('-tahmin') || id.endsWith('-etiket')) && map.getLayer(id)) {
+          map.setPaintProperty(id, 'raster-opacity', view.maskOpacity)
+        }
+      }
+    }
+    if (first || changed || layerChanged) refreshImages()
   }
   // Do not wait for every remote font and basemap tile before showing local data.
   map.once('style.load', () => {
     if (!alive) return
     clearTimeout(timer)
     map.addSource('features', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-    const low = getComputedStyle(host).getPropertyValue('--low').trim()
+    const { accent } = readThemeColors()
     map.addLayer({
       id: 'areas',
       source: 'features',
       type: 'fill',
       paint: {
-        'fill-color': [
-          'interpolate',
-          ['linear'],
-          ['number', ['get', 'hasar_orani'], -1],
-          -1,
-          '#b8b8b8',
-          0,
-          low,
-          0.5,
-          data.palet.hasarli,
-          1,
-          data.palet.yikik,
-        ],
+        'fill-color': areaFillColor(),
         'fill-opacity': 0.85,
       },
     })
@@ -243,10 +293,25 @@ export function createMap(
       paint: { 'line-color': '#4b382c', 'line-width': 1 },
     })
     map.addLayer({
+      id: 'hover-outline',
+      type: 'line',
+      source: 'features',
+      filter: ['==', 'ad', ''],
+      paint: { 'line-color': accent, 'line-width': 2.2, 'line-opacity': 0.95 },
+    })
+    map.addLayer({
+      id: 'selection-halo',
+      type: 'line',
+      source: 'features',
+      filter: ['==', 'ad', ''],
+      paint: { 'line-color': '#ffffff', 'line-width': 5, 'line-opacity': 0.9 },
+    })
+    map.addLayer({
       id: 'selection',
       type: 'line',
       source: 'features',
-      paint: { 'line-color': '#101010', 'line-width': 3, 'line-dasharray': [3, 2] },
+      filter: ['==', 'ad', ''],
+      paint: { 'line-color': '#1c1917', 'line-width': 2.5, 'line-dasharray': [3, 2] },
     })
     map.on('click', 'areas', (e) => {
       const p = e.features?.[0]?.properties
@@ -255,9 +320,16 @@ export function createMap(
     map.on('mouseenter', 'areas', () => {
       map.getCanvas().style.cursor = 'pointer'
     })
-    map.on('mouseleave', 'areas', () => {
-      map.getCanvas().style.cursor = ''
+    map.on('mousemove', 'areas', (e) => {
+      map.getCanvas().style.cursor = 'pointer'
+      const ad = e.features?.[0]?.properties?.ad as string | undefined
+      if (!ad) return clearHover()
+      if (ad === hoveredAd) return
+      hoveredAd = ad
+      map.setFilter('hover-outline', ['==', 'ad', ad])
+      onHover?.(view.tiles.find((t) => t.properties.ad === ad) ?? null)
     })
+    map.on('mouseleave', 'areas', clearHover)
     for (const c of data.sehirler) {
       const el = document.createElement('a')
       el.className = 'city-marker'
@@ -269,6 +341,7 @@ export function createMap(
       el.setAttribute('role', 'link')
     }
     map.on('moveend', refreshImages)
+    map.on('zoomend', layoutCities)
     loaded = true
     update(view, true)
     ready()
@@ -281,6 +354,7 @@ export function createMap(
       alive = false
       canvas.removeEventListener('keydown', panByKey)
       clearTimeout(timer)
+      themeObserver.disconnect()
       resize.disconnect()
       map.remove()
     },
