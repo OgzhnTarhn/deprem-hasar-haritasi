@@ -119,7 +119,23 @@ export function validate(m: Manifest, geo: FeatureCollection<Polygon, Properties
     classes.some((key) => !/^#[\da-f]{6}$/i.test(m.palet[key]))
   )
     fail()
-  if (m.ornek ? m.sonuc !== null : m.sonuc?.metric_tag !== '[FS-EVENT mIoU]') fail()
+  if (!Array.isArray(m.kiyas) || !Array.isArray(m.atif) || !m.atif.length) fail()
+  if (m.ornek) {
+    if (m.sonuc !== null || m.kiyas.length || m.sehirler.some((c) => c.miou_pct !== null)) fail()
+  } else {
+    if (m.sonuc?.metric_tag !== '[FS-EVENT mIoU]' || !m.sonuc.kaynak) fail()
+    if (m.sehirler.some((c) => !Number.isFinite(c.miou_pct))) fail()
+    if (
+      m.kiyas.length !== 2 ||
+      !['b_vs_a', 'b_vs_zs-ana'].every((key) => m.kiyas.some((c) => c.ad === key)) ||
+      m.kiyas.some(
+        (c) =>
+          c.metric_tag !== '[FS-EVENT mIoU, eslestirilmis-fark]' ||
+          ![c.diff_pct, c.low_pct, c.high_pct].every(Number.isFinite),
+      )
+    )
+      fail()
+  }
   if (
     m.sonuc &&
     ![
@@ -135,12 +151,14 @@ export function validate(m: Manifest, geo: FeatureCollection<Polygon, Properties
   const ids = new Set<string>()
   const counts = new Map<string, number>()
   for (const tile of geo.features) {
-    const { ad, sehir } = tile.properties
+    const { ad, sehir, hasar_orani, etiket_hasar_orani } = tile.properties
     if (
       !/^[a-zA-Z0-9_-]+$/.test(ad) ||
       ids.has(ad) ||
       tile.geometry.type !== 'Polygon' ||
-      tile.geometry.coordinates[0].length !== 5
+      tile.geometry.coordinates[0].length !== 5 ||
+      tile.geometry.coordinates[0].some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y)) ||
+      [hasar_orani, etiket_hasar_orani].some((r) => r !== null && (!Number.isFinite(r) || r < 0 || r > 1))
     )
       fail()
     ids.add(ad)

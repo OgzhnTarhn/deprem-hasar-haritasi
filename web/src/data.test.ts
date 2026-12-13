@@ -3,14 +3,19 @@ import { filterTiles, number, percent, route, selection, validate, type Tile, ty
 
 const tiles = [null, 0, 0.51, 1].map((r, i) => ({
   type: 'Feature',
-  properties: { ad: 'test_' + i, sehir: i === 3 ? 'Antakya' : 'İslahiye', hasar_orani: r },
+  properties: {
+    ad: 'test_' + i,
+    sehir: i === 3 ? 'Antakya' : 'İslahiye',
+    hasar_orani: r,
+    etiket_hasar_orani: r,
+  },
   geometry: { type: 'Polygon', coordinates: [Array(5).fill([0, 0])] },
 })) as Tile[]
 const data = {
   tiles,
   sehirler: [
-    { ad: 'İslahiye', adet: 3 },
-    { ad: 'Antakya', adet: 1 },
+    { ad: 'İslahiye', adet: 3, miou_pct: null },
+    { ad: 'Antakya', adet: 1, miou_pct: null },
   ],
 } as Bundle
 
@@ -32,6 +37,8 @@ describe('Keşif', () => {
     const m = {
       ...data,
       surum: 1,
+      kiyas: [],
+      atif: ['Örnek'],
       ornek: true,
       sonuc: null,
       sahneler: { sehir: 'İslahiye', kare: 'test_0', yanlis: 'test_1', kacan: 'test_2', zor: null },
@@ -41,5 +48,35 @@ describe('Keşif', () => {
     expect(validate(m, geo).tiles).toHaveLength(4)
     expect(() => validate({ ...m, ornek: false }, geo)).toThrow()
     expect(() => validate(m, { ...geo, features: [...tiles, tiles[1]] })).toThrow()
+    const result = {
+      ...m,
+      ornek: false,
+      sehirler: m.sehirler.map((city) => ({ ...city, miou_pct: 50 })),
+      sonuc: {
+        metric_tag: '[FS-EVENT mIoU]',
+        kaynak: 'test.json',
+        miou_pct: 50,
+        ci_low_pct: 49,
+        ci_high_pct: 51,
+        iou_intact_pct: 60,
+        iou_damaged_pct: 48,
+        iou_destroyed_pct: 30,
+      },
+      kiyas: (['b_vs_a', 'b_vs_zs-ana'] as const).map((ad) => ({
+        ad,
+        metric_tag: '[FS-EVENT mIoU, eslestirilmis-fark]',
+        diff_pct: 0,
+        low_pct: -1,
+        high_pct: 1,
+        karar: 'eşit',
+        kaynak: ad + '.json',
+      })),
+    }
+    expect(validate(result, geo).sonuc?.miou_pct).toBe(50)
+    expect(() => validate({ ...result, ornek: true }, geo)).toThrow()
+    expect(() => validate({ ...result, kiyas: [] }, geo)).toThrow()
+    expect(() =>
+      validate({ ...result, sonuc: { ...result.sonuc, metric_tag: '[ZS-EVENT mIoU]' } }, geo),
+    ).toThrow()
   })
 })
