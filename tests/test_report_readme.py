@@ -246,6 +246,28 @@ def test_fewshot_rows_render_in_separate_ordered_block(tmp_path: Path) -> None:
     assert readme.read_text(encoding="utf-8") == before
 
 
+def test_fewshot_report_keeps_arm_validation_and_paired_interval_together(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    readme = tmp_path / "README.md"
+    readme.write_text(f"{readme_with_block()}\n{FEWSHOT_START}\n{FEWSHOT_END}", encoding="utf-8")
+    validation = make_record(metric_tag="[VAL13 mIoU, ema]", split="zero_shot/val", values={"best_miou_pct": 74})
+    write(results, "ana/val13.json", validation)
+    write(results, "fewshot/b/val13.json", validation)
+    paired = make_record(
+        metric_tag="[FS-EVENT mIoU, eslestirilmis-fark]",
+        split="fewshot/test",
+        values={"diff_pct": 1.2, "low_pct": -0.1, "high_pct": 2.5},
+        extra={"model_a": "A", "model_b": "B"},
+    )
+    write(results, "fewshot/kiyas/b_vs_a.json", paired)
+
+    update_readme(readme, results)
+    original, fewshot = readme.read_text(encoding="utf-8").split(FEWSHOT_START)
+    assert "ana/val13.json" in original and "fewshot/b/val13.json" not in original
+    assert "fewshot_b | zero_shot/val | [VAL13 mIoU, ema] | 74,00" in fewshot
+    assert "B − A | fewshot/test | [FS-EVENT mIoU, eslestirilmis-fark] | 1,20 [-0,10; 2,50]" in fewshot
+
+
 def test_missing_fewshot_markers_are_allowed_only_without_fewshot_rows(tmp_path: Path) -> None:
     results = tmp_path / "results"
     readme = tmp_path / "README.md"

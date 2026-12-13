@@ -69,7 +69,9 @@ def _value_cell(values: dict[str, float]) -> str:
     if key is None:
         key = next(iter(values))
     text = format_number(values[key])
-    if "ci_low_pct" in values and "ci_high_pct" in values:
+    if key == "diff_pct" and "low_pct" in values and "high_pct" in values:
+        text += f" [{format_number(values['low_pct'])}; {format_number(values['high_pct'])}]"
+    elif "ci_low_pct" in values and "ci_high_pct" in values:
         text += f" [{format_number(values['ci_low_pct'])}; {format_number(values['ci_high_pct'])}]"
     return text
 
@@ -79,8 +81,13 @@ def render_table(records: list[tuple[Path, ResultRecord]], *, headline: str = "[
     ordered = sorted(records, key=lambda item: item[1].metric_tag != headline)
     lines = [_HEADER, _SEPARATOR]
     for path, record in ordered:
+        label = record.model
+        if "model_a" in record.extra and "model_b" in record.extra:
+            label = f"{record.extra['model_b']} − {record.extra['model_a']}"
+        elif path.parts[0] == "fewshot" and record.metric_tag.startswith("[VAL13 "):
+            label = f"fewshot_{path.parent.name}"
         lines.append(
-            f"| {record.model} | {record.split} | {record.metric_tag} | "
+            f"| {label} | {record.split} | {record.metric_tag} | "
             f"{_value_cell(record.values)} | `{path.as_posix()}` |"
         )
     return "\n".join(lines)
@@ -100,7 +107,9 @@ def _render_readme(text: str, results: Path | str) -> str:
     fewshot: list[tuple[Path, ResultRecord]] = []
     for path, record in collect(results):
         base_tag = record.metric_tag[1:-1].split(",", 1)[0].strip()
-        target = fewshot if base_tag.startswith("FS-EVENT") else zero_shot
+        # Both experiments validate on the same 13 events. Keep each arm with its own test results.
+        arm_validation = path.parts[0] == "fewshot" and base_tag == "VAL13 mIoU"
+        target = fewshot if base_tag.startswith("FS-EVENT") or arm_validation else zero_shot
         target.append((path, record))
 
     text = _replace_block(text, START, END, f"{NOTE}\n\n{render_table(zero_shot)}\n")
