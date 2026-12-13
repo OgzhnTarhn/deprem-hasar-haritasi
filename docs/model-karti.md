@@ -1,42 +1,43 @@
-# Model kartı: ChangeMamba-MMBDA Tiny (BRIGHT zero-shot, Türkiye testi)
+# DamageFormer model kartı
 
-Bu kart modelin ne için yapıldığını, neyle eğitildiğini ve nerede güvenilmemesi gerektiğini anlatır. Kartta elle
-yazılmış sonuç sayısı yoktur (kural 5); bütün sayılar README'deki `hasar readme` tablosundan ve aşağıda adı geçen
-`results/` dosyalarından okunur.
+Bu çalışma, afet öncesi optik görüntü ile afet sonrası SAR görüntüsünden piksel düzeyinde bina hasarı
+tahmin eder. [ADR-0007](adr/0007-ana-model-hazir-damageformer-fine-tune.md) ile ana mimari olarak
+BRIGHT DamageFormer seçildi. [README](../README.md) ölçüm tablolarını, [bulgular](bulgular.md)
+ise sınıf sonuçlarını ve karşılaştırmaların sınırlarını içerir.
 
 ## Model
 
-| | |
+| Özellik | Açıklama |
 |---|---|
-| Mimari | ChangeMamba-MMBDA Tiny: iki ayrı VMamba kodlayıcı (optik ve SAR), bina ve hasar kod çözücüleri |
-| Kaynak kod | `third_party/changemamba/` (ChenHongruixuan/ChangeMamba @ 9ce9cec, Apache-2.0), sarmalayıcı `src/hasar/models/changemamba.py` |
-| Başlangıç ağırlığı | Yalnız ImageNet `vssm_tiny_0230_ckpt_epoch_262.pth` (Zenodo 15479555, CC BY 4.0); 222 tensörün 200'ü yüklenir (`results/arastirma/vssm_yukleme.json`) |
-| Kullanılmayan ağırlıklar | `*_standard_ML_split.pth` (Türkiye'yi gördü), MaRS, DINOv3 (ADR-0003) |
-| Yedek | Swin-T DamageFormer (çekirdek derlenmezse; `damageformer_swin_t`) |
-| Girdi | Önce: optik RGB, ImageNet normalizasyonu. Sonra: SAR tek bant, 3 kanala kopyalanmış, ImageNet normalizasyonu (ADR-0004) |
-| Çıktı | `loc`: 2 sınıf (arka plan, bina); `clf`: 4 sınıf (arka plan, sağlam, hasarlı, yıkık); piksel düzeyi |
+| Mimari | `bright_damageformer`, [BRIGHT model sarmalayıcısı](../src/hasar/models/bright_baselines.py) |
+| Başlangıç | Ana model ve SAR varyantı Türkiye'yi görmemiş BRIGHT DamageFormer ağırlığından başladı. A ve B ana modelin son EMA ağırlıklarından başladı. |
+| Girdi | Afet öncesi RGB ve üç kanala kopyalanan afet sonrası tek bantlı SAR. İki girdi de ImageNet istatistikleriyle normalize edildi. |
+| Çıktı | `loc` bina ve arka planı ayırır. `clf` her pikseli arka plan, sağlam, hasarlı veya yıkık olarak sınıflandırır. |
 
-## Eğitim
+## Eğitim ve değerlendirme
 
-- Veri: BRIGHT `cross_event/zero_shot` bölmesi, 13 olay, 2.795 eğitim / 337 doğrulama karesi; Türkiye'nin 1.114
-  karesi eğitimde, doğrulamada ve hiçbir ayarda kullanılmadı (kural 1).
-- Reçete: `configs/ana.yaml` (AdamW 1e-4, 40.000 adım × 16, 640 kırpma, bf16, EMA 0,999, CE + Lovász).
-- Kayıt noktası: 13 olayın doğrulamasında EMA mIoU'su en yüksek olan (`results/ana/val13.json`). Bu seçimin zayıf
-  olduğu biliniyor (doğrulama-test sıralama korelasyonu ~0,35).
+**Zero-shot.** [Ana model](../configs/ana.yaml) ve [SAR varyantı](../configs/varyant.yaml)
+BRIGHT'taki 13 olayın 2.795 eğitim karesini kullandı. Doğrulama aynı olaylardan 337 kareyle yapıldı.
+Türkiye'nin 1.114 karesi yalnız testte kullanıldı. Ana model hazır referansı geçti.
+SAR artırımı [ana modelle eşit sonuç verdi](../results/kiyas/varyant_vs_ana.json)
+`[ZS-EVENT mIoU, eslestirilmis-fark]`. Kazancın çoğu sağlam sınıfından geldi.
 
-## Değerlendirme
+**Few-shot.** [A](../configs/fewshot_a.yaml) ve [B](../configs/fewshot_b.yaml) her adımda
+örneklerin yarısını Türkiye uyarlama bölgesinden, yarısını önceki olaylardan aldı. A düz kayıp kullandı.
+B hasarlı ve yıkık piksellerin sınıflandırma hatalarına daha yüksek ağırlık verdi.
+[Kilitli test bölgesinde](bulgular.md#türkiye-few-shot-sonuçları) B'nin `[FS-EVENT mIoU]` puanı daha yüksek çıktı.
+En büyük iyileşme yıkık sınıfında görüldü. Hasarlı sınıfındaki başarı iki kolda da düşük kaldı.
 
-- Başlık: Türkiye'de bir kez, TTA'sız, `argmax(clf)`, olay boyunca biriktirilen 4×4 matrisle 4 sınıf mIoU
-  `[ZS-EVENT mIoU]` (`results/ana/turkiye.json`), şehre göre katmanlı 2 km blok bootstrap ile %95 aralık.
-- İkincil satırlar (önceden ilan): flip TTA, bina maskeli, bina oylaması, nodata yok sayılmış
-  (`results/ana/turkiye_<satır>.json`); bina düzeyi makro F1 1.001 karede (`results/ana/turkiye_bina_f1.json`).
-- Kıyas: yalnız başlık sayısı ChangeMamba'nın yayımlanmış 41,28 `[ZS-EVENT mIoU]` değeriyle; protokol §9'daki
-  "eşit" kuralı.
+Her koşuda AdamW, 2e-5 başlangıç öğrenme oranı, 512 piksel kare kırpma, etkin parti boyutu 8 ve
+4.000 adım kullanıldı. Kayıt noktası son adımın EMA ağırlıklarıydı. Her model kendi test bölgesinde
+bir kez değerlendirildi. Başlık puanı, `argmax(clf)` tahminlerinin tüm test karelerinde biriktirilen
+karışıklık matrisinden hesaplanan dört sınıfın ortalama IoU'sudur. Test zamanı artırımı uygulanmadı.
+Güven aralıkları şehir bazında 2 km'lik blokların yeniden örneklenmesiyle hesaplandı.
 
 ## Amaçlanan kullanım
 
 - Deprem sonrası ilk saatlerde, bulut ve gece koşullarından etkilenmeyen SAR ile **kaba hasar önceliklendirmesi**:
-  analistin önce nereye bakacağını sıralamak (Y2 analist bütçesi analizi).
+  analistin önce nereye bakacağını sıralamak. Bu kullanımın yararı henüz Y2 analiziyle ölçülmedi.
 - Araştırma: farklı olaylar arasında genelleme, referans etiketler arasındaki anlaşmazlık (Y1).
 
 ## Kullanılmaması gereken yerler
@@ -52,9 +53,10 @@ yazılmış sonuç sayısı yoktur (kural 5); bütün sayılar README'deki `hasa
 
 - SAR geometrisi: yüksek binalarda bindirme (layover) ve gölge, hasar izini optik ayak izinden kaydırır
   (`docs/sar-temelleri.md`).
-- Eğitimde yalnız üç deprem var (Haiti, Fas, Noto); geri kalan olaylar patlama, yanardağ, yangın, kasırga, sel ve
-  savaş.
-- Kalibrasyon: sıcaklık 13 olayda seçilir, Türkiye'de yalnız ölçülür (`results/ana/turkiye_kalibrasyon.json`).
+- İlk 13 olayda üç deprem var (Haiti, Fas, Noto). A ve B ayrıca Türkiye depreminden uyarlama kareleri gördü.
+  Tampon bölgeye rağmen aynı şehirlerin farklı bölgeleri birbirine benzeyebilir. Bu yüzden uyarlama
+  sonuçları yeni bir afete doğrudan genellenemez.
+- Sıcaklık kalibrasyonu yalnız zero-shot deneyinde, 13 olay üzerinden yapıldı. Few-shot testinde uygulanmadı.
 
 ## Lisans
 
