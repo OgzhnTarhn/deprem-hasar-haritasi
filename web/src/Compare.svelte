@@ -90,4 +90,5 @@
   .failure{background:var(--wash);display:grid;align-content:center;justify-items:center;gap:var(--s3)}
   @container(max-width:26rem){.tags b{display:none}.tags{inset:var(--s2) var(--s2) auto}}
   @media(prefers-reduced-transparency:reduce){.tags span,.icon{background:var(--black)}}
+  @media(prefers-contrast:more){.icon{border:2px solid var(--white);background:var(--black)}}
 </style>
