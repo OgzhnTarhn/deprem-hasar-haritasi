@@ -2258,16 +2258,18 @@ B kolunun ağırlıkları `(1; 1; 2,01; 2,70)` olur (`configs/fewshot_b.yaml`). 
 yıkık ağırlığı 7,28 olacaktı; karekök bunu 2,70'e indiriyor.
 
 **Kontrollü A/B.** A kolu düz kayıpla (`1; 1; 1; 1`), B kolu ağırlıklı kayıpla eğitilir; başka her şey aynıdır. B − A
-yalnız ağırlığın etkisini ölçer (birincil kıyas). A − zero-shot ana, Türkiye örneklerini görmenin etkisini gösterir.
+yalnız ağırlığın etkisini ölçer (birincil kıyas). A ile aynı test karelerindeki ana modelin farkı, Türkiye
+etiketleriyle ek eğitimin ortak etkisini gösterir.
 Hasarlı ve yıkık sınıflar için sınıf bazlı B − A da raporlanır. Hepsi eşleştirilmiş blok bootstrap ile.
 
 **Projede nerede?** Bölme `hasar fewshot-bolme`, erişim kilidi `guard.require_fewshot_access` (`fewshot-kilidi`),
 değerlendirme `hasar fewshot-test` ve `hasar fewshot-kiyas`. Karar [ADR-0008](adr/0008-turkiye-few-shot-ek-deneyi.md),
 kurallar [protokol §15](protokol.md).
 
-**Akılda kalsın:** Few-shot ayrı bir sorudur, zero-shot sonucunun yerine geçmez. Mekânsal bölme ve tampon ezberi
-keser; karışık örnekleme unutmayı önler; karekök ağırlık nadir sınıfı öne çıkarır ama aşırıya kaçmaz.
-Test her model için bir kez yapılır.
+**Deneyden çıkarılacak ders.** [B'nin ortalama puanı yükseldi](bulgular.md#türkiye-few-shot-sonuçları).
+Yıkık sınıfındaki artış belirgindi ama hasarlı sınıfı hâlâ zayıftı. Bu yüzden ortalama puanla birlikte
+sınıf sonuçlarını da okumak gerekir. Mekânsal bölme ve tampon, komşu karelerin benzerliğinden
+kaynaklanan riski azaltır. Her model test bölgesinde bir kez değerlendirildi.
 
 **Kendini sına**
 

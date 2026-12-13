@@ -15,7 +15,7 @@ Her faz sonunda güncellenir: ne bitti, ne ölçüldü, sıradaki faz ne.
 | 7. Analizler | Kod bitti (8 Kasım 2026); ölçüm `final` sonrası | `analysis/` (uncertainty Y2, agreement Y1, transductive Y3, gallery, runner); `docs/bulgular.md`. Y1 dış katmanları ve Y3 yeniden çıkarımı kullanıcıda |
 | 8. Varyant | Bitti (22 Kasım 2026) | `guard.require_final_access` (iki kilit), `eval/compare.py` (eşleştirilmiş kıyas, topluluk); A4 seçildi (KN1, 21 Kasım 2026); aynı defterde ana sonrası çalışır |
 | 9. Demo ve ürünleştirme | Kod bitti (8 Kasım 2026); demo `final` sonrası | `hasar readme` (README tablosu üretildi), `hasar demo` (Leaflet, önbellekten), `hasar ornekler`, `export.py` + `scripts/disa_aktar.py` (yedek model torch-export ve ONNX'e aktarılıyor, `results/arastirma/disa_aktarim_*.json`) |
-| 10. Few-shot ek deneyi | İki eğitim bitti (27 Kasım 2026); Türkiye testi sırada | Protokol 1.4 §15, ADR-0008; `fewshot/` (bölme, erişim), karışık örnekleyici, `configs/fewshot_{a,b}.yaml`, `eval/fewshot_eval.py`, `hasar fewshot-bolme/fewshot-test/fewshot-kiyas`, `notebooks/fewshot.ipynb`; 921 kısa test |
+| 10. Few-shot ek deneyi | Tamamlandı (13 Aralık 2026) | İki eğitim, kilitli Türkiye testi, eşleştirilmiş kıyaslar ve [sonuç raporu](bulgular.md#türkiye-few-shot-sonuçları) hazır. |
 
 ## Sonuçlar (22 Kasım 2026)
 
@@ -47,9 +47,9 @@ Yorum:
   Eşleştirilmiş kıyas yapılamadığı için yalnız bağlamdır.
 - 13 olay doğrulaması üç modelde de ~74,5; dağılım içi ölçüm farkı göstermiyor, Türkiye'deki farkı öngörmedi.
 
-Sıradaki: isteğe bağlı Faz 7 analizleri (önbellek Drive'da `final_cache/`), demo (iki model + metrik paneli).
+Faz 7 için isteğe bağlı analizlerin durumu [bulgularda](bulgular.md) yer alıyor.
 
-## Few-shot ek deneyi (23 Kasım 2026)
+## Few-shot ek deneyi (13 Aralık 2026)
 
 Zero-shot sonuçları kesinleşti; bu deney onların yerine geçmez, ayrı tabloda `[FS-EVENT mIoU]` etiketiyle raporlanır
 ve 41,28 ile kıyaslanmaz. Soru: Türkiye etiketlerinin küçük bir kısmı ve hasar sınıflarına ağırlık, hasarlı/yıkık
@@ -72,7 +72,7 @@ sınıflarındaki açığı kapatır mı?
   - CU projeksiyonu 3,49 / 15;
   - kırpma eşiği p90 4,4222;
   - devam testi 80 adımda aynı.
-- **A kolu, eğitim:** bitti. 4000 adım, `fewshot_a-aeef6de3acc1`. Günlükteki en iyi doğrulama 74,24 `[VAL13 mIoU, ema]`. Bu değer başlangıçtaki 74,55'in biraz altında. Kayıt noktası tasarım gereği son adım EMA'dır. Bu satırlar Colab çıktısından not edildi; kesin sayılar koşu klasöründeki JSON'dan alınır.
+- `fewshot_a-aeef6de3acc1` koşusu 4.000 adımda tamamlandı. [Son adım EMA doğrulaması](../results/fewshot/a/val13.json) 74,24 `[VAL13 mIoU, ema]`.
 
 - **B kolu, ön kontrol:** 11 kapının hepsi geçti. Değerler:
   - başlangıç `[VAL13 mIoU]` 74,55;
@@ -81,12 +81,29 @@ sınıflarındaki açığı kapatır mı?
   - CU projeksiyonu 3,52 / 15;
   - kırpma eşiği p90 4,7874;
   - devam testi 80 adımda aynı.
-- **B kolu, eğitim:** bitti. 4000 adım, `fewshot_b-e5384860f7dc`. Günlükteki en iyi doğrulama 73,99 `[VAL13 mIoU, ema]`. Bu, A'dan 0,25 puan düşük. Fark 1 puanın altında olduğu için 13 olayda iki kol eşit sayılır. Hasar ağırlığı mIoU'yu sağlam sınıfı aleyhine kaydırabilir; asıl kıyas Türkiye testinde hasarlı ve yıkık sınıflarında yapılır.
+- `fewshot_b-e5384860f7dc` koşusu 4.000 adımda tamamlandı. [Son adım EMA doğrulaması](../results/fewshot/b/val13.json) 73,99 `[VAL13 mIoU, ema]`.
 
 - **Kırpma eşiği notu:** iki kolda kapı 9'un ölçtüğü p90 değeri (4,42 ve 4,79) yalnız kayıt içindir. İki kol da tasarım §9.2 gereği yapılandırmadaki sabit `train.clip: 3.1627` ile eğitildi.
-- **Demo için tahmin kaydı:** eklendi (6f28ca2, 43d3da6; tasarım §9.11). Türkiye testinden önce uzak depoya gönderildi. Hücre 7, her test karesinin tahminini, belirsizliğini ve bina olasılığını Drive'da `fewshot_tahmin/{a,b}` klasörlerine yazar. Metrikler bu dosyalardan hesaplanmaz.
 
-Sıradaki (kullanıcı): Colab'da hücre 1 (kodu çek), hücre 2 (GPU kapısı), sonra hücre 7 (Türkiye testi, kol başına bir kez) ve hücre 8. Sonuçlar Drive'dan `results/fewshot/` klasörüne indirilir; ardından `hasar fewshot-kiyas` ve README çalıştırılır.
+### Türkiye testinin sonucu
+
+Her iki kol da kilitli test bölgesinde birer kez değerlendirildi. `zs-ana` satırı için ana modelin
+mevcut matrisleri aynı test karelerine süzüldü. [Sınıf sonuçları, güven aralıkları ve sınırlamalar](bulgular.md#türkiye-few-shot-sonuçları)
+ayrıntılı raporda yer alıyor.
+
+| Model | Test `[FS-EVENT mIoU]` | Bina `[FS-EVENT bina-makro-F1]` | Doğrulama `[VAL13 mIoU, ema]` |
+|---|---:|---:|---:|
+| [Ana (zs-ana)](../results/fewshot/kiyas/zs_ana.json) | 40,65 | Bu alt kümede ölçülmedi | 74,55 |
+| [A](../results/fewshot/a/test.json) | 47,63 | 40,73 | 74,24 |
+| [B](../results/fewshot/b/test.json) | 48,68 | 43,71 | 73,99 |
+
+**B, A'yı 1,05 puan geçti** `[FS-EVENT mIoU, eslestirilmis-fark]`. [Eşleştirilmiş farkın](../results/fewshot/kiyas/b_vs_a.json)
+%95 güven aralığı 0,29–1,72. A doğrulamada biraz daha yüksek puan alırken B Türkiye testinde
+daha iyi sonuç verdi. Her iki kolda da önceden belirlenen son adımın EMA ağırlıkları kullanıldı.
+
+Tahminler, belirsizlikler ve bina olasılıkları `data/fewshot_tahmin/{a,b}/` altında.
+Kıyaslar `results/fewshot/kiyas/` altında. Günlükler ile iki modelin ağırlıkları yerel `data/kosular/`
+klasöründe saklanıyor. Web haritası için B kolunun kayıtlı tahminleri kullanılabilir.
 
 ## Önceki plan: kontrollü fine-tune (21 Kasım 2026)
 
@@ -206,9 +223,5 @@ Ayrıntı: [colab.md](colab.md), [protokol.md](protokol.md).
 
 - SAR `official` biçimde kalır; protokolün “eşit”, bina ve blok bootstrap kuralları sürer.
 - KN1 varyant kararı kapandı: A4 seçildi, topluluk 1.3 kapsamı dışında. Diğer fikirler ayrı karar ister.
-- Zero-shot kilitleri (`protokol-kilidi`, `varyant-kilidi`) kapandı; iki final bitti. Sıradaki kilit `fewshot-kilidi`.
-- Fine-tune başına ≤ 15 CU hedefi ve aylık 100 CU toplam hedefi ölçüm bekliyor.
-
-## Ölçülmemiş tahminler
-
-- Yeni fine-tune reçetesinin Colab hızı, tepe VRAM ve CU projeksiyonu: her koşunun 8. kapısında ölçülecek.
+- `protokol-kilidi`, `varyant-kilidi` ve `fewshot-kilidi` kapsamındaki eğitim ve testler tamamlandı.
+- Ön kontrolün CU projeksiyonları tahmindir. Gerçek toplam tüketim ölçülmedi.

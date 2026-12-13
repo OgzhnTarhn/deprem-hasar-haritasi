@@ -197,4 +197,5 @@ hasar sınıflarına kayıp ağırlığı, hasarlı ve yıkık sınıflarındaki
 - **Değerlendirme:** `hasar fewshot-test` iki kol da bitince her model için bir kez; `hasar fewshot-kiyas` B − A
   (birincil), A ve B − zero-shot ana, sınıf bazlı B − A. Metrik etiketi `[FS-EVENT mIoU]`.
 
-**Çıkış:** `results/fewshot/{a,b}/test.json`, `results/fewshot/kiyas/`; README'de ayrı few-shot tablosu.
+**13 Aralık 2026'da tamamlandı.** `results/fewshot/{a,b}/test.json` ve `results/fewshot/kiyas/` kayıtlarından
+[README tablosu](../README.md) ve [sınıf ve bina kıyasları](bulgular.md#türkiye-few-shot-sonuçları) üretildi.

@@ -1540,7 +1540,7 @@ yerine "bu aramada bulunamadı" denir.
   (kullanıcı kararı; Türkiye sonucu ayrı "keşif" tablosunda) karar verilir.
 - **KN3 (Faz 8 sonu):** README'ye ve demoya hangi bulguların gireceği.
 
-### 17.1 Sonuç ve sıradaki soru: few-shot uyarlama
+### 17.1 Türkiye'ye few-shot uyarlama
 
 İki zero-shot fine-tune'u 22 Kasım 2026'da bitti. Ana model hazır referansı geçti, SAR varyantı ana ile "eşit" çıktı
 (sayılar [durum.md](durum.md) ve `results/`). Ama kazancın neredeyse tamamı **sağlam** sınıfından geldi; hasarlı ve
@@ -1554,7 +1554,7 @@ Bu deneyde kullanılan teknikler:
   paylaşır, model test bölgesini "ezberleyerek" yüksek puan alır. Bu yüzden Türkiye 2 km'lik bloklara ayrılır,
   bütün bloklar ya uyarlamaya ya teste gider. Her şehirden karelerin ~%20'si uyarlamaya alınır ki model yedi şehrin
   hepsinden biraz görsün. Uyarlama bloklarına 0,5 km'den yakın test kareleri **tampon** olarak atılır; sınırdaki
-  sızıntı da kesilir. Bölme yalnız koordinattan üretilir, etiketlere bakılmaz.
+  benzerlik riski azalır. Bölme yalnız koordinattan üretilir, etiketlere bakılmaz.
 - **Karışık örnekleme.** Yalnız 303 Türkiye karesiyle 4.000 adım eğitmek ezbere götürür ve 13 olaydan öğrenileni
   unutturur (*catastrophic forgetting*). Her adımda örneklerin yarısı Türkiye uyarlama havuzundan, yarısı 13
   olaydan gelir. Türkiye sinyali güçlü, eski bilgi korunur.
@@ -1563,10 +1563,15 @@ Bu deneyde kullanılan teknikler:
   ağırlığı tam ters frekanstan yumuşak tutar; aşırı ağırlık modeli her yere "yıkık" demeye iter. Frekanslar yalnız
   13 olaydan hesaplanır.
 - **Kontrollü A/B.** İki kol her şeyde aynıdır (başlangıç, adım, örnek sırası), tek fark kayıp ağırlığıdır. Böylece
-  B − A farkı yalnız ağırlığın etkisini ölçer. A − zero-shot ana farkı ise Türkiye örneklerinin etkisini gösterir.
+  B − A farkı ağırlığın etkisini ölçer. A ile aynı karelerdeki ana modelin farkı Türkiye etiketleriyle
+  ek eğitimin ortak etkisini gösterir.
 - **Kilit ve tek test.** `fewshot-kilidi` bölmeyi, yapılandırmaları ve protokolü dondurur. Eğitim kodu yalnız
   uyarlama karelerini, değerlendirme kodu yalnız test karelerini okuyabilir. Test her model için bir kez yapılır;
   sonuca göre ayar değiştirilmez.
+
+[Deney sonuçlarında](bulgular.md#türkiye-few-shot-sonuçları) A, önceki olayların doğrulamasında biraz
+öndeyken B Türkiye testinde daha yüksek mIoU aldı. B'nin kazancı en çok yıkık sınıfında görüldü.
+Hasarlı sınıfındaki düşük IoU, yalnız ortalama puana bakmanın neden yanıltıcı olabileceğini gösteriyor.
 
 ---
 

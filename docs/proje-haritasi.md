@@ -474,7 +474,7 @@ iki kilitle başlayan tek Colab akışı aldı. Ayrıntılı plan: [fazlar.md](f
 | 8 | SAR varyantı fine-tune | Bitti: ana sonrası aynı “Run All” |
 | 7 | Analizler | Sonuçlar ve önbellekler hazır olunca |
 | 9 | Demo ve ürünleştirme | Önbellekten; README sayıları dosyadan |
-| Ek | Türkiye few-shot A/B (protokol 1.4) | Kod bitti; `fewshot-kilidi` ve Colab koşusu kullanıcıda |
+| Ek | Türkiye few-shot A/B (protokol 1.4) | Eğitim, test ve [eşleştirilmiş kıyaslar](bulgular.md#türkiye-few-shot-sonuçları) tamamlandı |
 
 `hasar kiyas` ile varyant − ana birincil; ana − referans ve varyant − referans ikincildir.
 Üçü de saklanan kare matrislerinden, eşleştirilmiş blok bootstrap ile hesaplanır. “Eşit” kuralı
@@ -544,16 +544,15 @@ Hepsi 13 olaydan ya da Türkiye'nin yalnız dosya adı/koordinatından; Türkiye
 | Türkiye'nin dağılımı | 7 şehir, 2 km'de 64 blok | Şehre göre katmanlı blok bootstrap önerisi | `turkiye_bloklar.json` |
 | A1 fizibilitesi | 14/14 olayda Sentinel-1 çifti; ilk sonrası çekim 0–8 gün | A1 varyant adayı olarak yaşıyor | `s1_kapsam.json` |
 
-### 12.2 Güncel karar ve sıradaki iş
+### 12.2 Deneylerin sonuçları
 
 İki zero-shot fine-tune'u bitti ve Türkiye'de birer kez değerlendirildi (22 Kasım 2026). Ana model hazır referansı
 geçti; SAR varyantı ana ile "eşit" çıktı. Kazanç sağlam sınıfından geldi, hasarlı ve yıkık sınıflar hâlâ çok zayıf.
 Sayılar [durum.md](durum.md)'de ve `results/` dosyalarında.
 
-Kullanıcı 23 Kasım 2026'da bu açığı hedefleyen few-shot ek deneyini onayladı (protokol 1.4 §15,
-[ADR-0008](adr/0008-turkiye-few-shot-ek-deneyi.md)): Türkiye'nin blok bazlı ~%20'lik uyarlama bölgesiyle iki kol,
-A düz kayıp, B hasar ağırlıklı kayıp. Zero-shot sonuçları bundan etkilenmez; few-shot sonuçları `[FS-EVENT mIoU]`
-etiketiyle ayrı tabloda raporlanır. Sırada kullanıcının `fewshot-kilidi` etiketi ve Colab koşusu var.
+13 Aralık 2026'da tamamlanan [few-shot deneyinde](adr/0008-turkiye-few-shot-ek-deneyi.md) hasar ağırlıklı B,
+düz kayıpla eğitilen A'yı geçti. Yıkık sınıfı en çok iyileşen sınıf oldu. Hasarlı sınıfı iki kolda da zayıf kaldı.
+[Ayrıntılı kıyaslar](bulgular.md#türkiye-few-shot-sonuçları) aynı test bölgesine ait kayıtlı matrislerden üretildi.
 
 ## 13. Sözlük
 
