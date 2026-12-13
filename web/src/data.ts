@@ -1,6 +1,7 @@
 import type { Feature, Polygon, FeatureCollection } from 'geojson'
 
 export type Layer = 'tahmin' | 'etiket' | 'belirsizlik' | 'once' | 'sonra'
+export type SortOrder = 'damage' | 'id' | 'diff'
 export const classes = ['saglam', 'hasarli', 'yikik'] as const
 type Damage = (typeof classes)[number]
 type Pair = [number, number]
@@ -38,7 +39,16 @@ interface Score {
   iou_damaged_pct: number
   iou_destroyed_pct: number
   kaynak: string
-  bina?: { macro_f1_pct: number; metric_tag: string }
+  bina?: {
+    macro_f1_pct: number
+    metric_tag: string
+    buildings?: number
+    missed?: number
+    f1_intact_pct?: number
+    f1_damaged_pct?: number
+    f1_destroyed_pct?: number
+    kaynak?: string
+  }
 }
 export interface Manifest {
   surum: number
@@ -54,7 +64,57 @@ export type Bundle = Manifest & { tiles: Tile[] }
 
 const fmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const number = (value: number) => fmt.format(value)
+export const signed = (value: number): string => (value > 0 ? '+' : '') + number(value)
 export const percent = (v: number | null) => (v == null ? 'Bina yok' : '%' + number(v * 100))
+
+export function damageDelta(tile: Tile): number | null {
+  const { hasar_orani: pred, etiket_hasar_orani: ref } = tile.properties
+  if (pred === null || ref === null || !Number.isFinite(pred) || !Number.isFinite(ref)) return null
+  return (pred - ref) * 100
+}
+
+export function pixelShares(tile: Tile): Record<Damage, number> | null {
+  const p = tile.properties.piksel
+  if (!p) return null
+  const total = (p.saglam ?? 0) + (p.hasarli ?? 0) + (p.yikik ?? 0)
+  if (!Number.isFinite(total) || total <= 0) return null
+  return {
+    saglam: (p.saglam / total) * 100,
+    hasarli: (p.hasarli / total) * 100,
+    yikik: (p.yikik / total) * 100,
+  }
+}
+
+function compareTileId(a: Tile, b: Tile) {
+  return a.properties.ad < b.properties.ad ? -1 : a.properties.ad > b.properties.ad ? 1 : 0
+}
+
+export function sortTiles(tiles: Tile[], order: SortOrder): Tile[] {
+  return [...tiles].sort((a, b) => {
+    if (order === 'damage') {
+      const av = a.properties.hasar_orani
+      const bv = b.properties.hasar_orani
+      const aValid = av !== null && Number.isFinite(av)
+      const bValid = bv !== null && Number.isFinite(bv)
+      if (!aValid && !bValid) return compareTileId(a, b)
+      if (!aValid) return 1
+      if (!bValid) return -1
+      if (bv !== av) return bv - av
+      return compareTileId(a, b)
+    }
+    if (order === 'diff') {
+      const ad = damageDelta(a)
+      const bd = damageDelta(b)
+      if (ad === null && bd === null) return compareTileId(a, b)
+      if (ad === null) return 1
+      if (bd === null) return -1
+      const diff = Math.abs(bd) - Math.abs(ad)
+      if (diff !== 0) return diff
+      return compareTileId(a, b)
+    }
+    return compareTileId(a, b)
+  })
+}
 export const shortId = (tile: Tile) =>
   tile.properties.ad
     .split('_')

@@ -25,4 +25,13 @@ export const copy = {
     'B, hasar sınıflarına daha çok ağırlık verir. A, tüm sınıfları eşit ağırlıkla kullanır. Ana modelin aynı karelerdeki kaydı, Türkiye’ye uyarlama ve ek eğitimin birlikte etkisini gösterir.',
   interval:
     'Şehir içindeki 2 km’lik blokları yeniden örnekleyerek %95 güven aralığı hesapladık. Farkın mutlak değeri 1 puanın altındaysa veya aralık sıfırı içeriyorsa sonuçları eşit kabul ediyoruz.',
+  buildingNote:
+    'Bina düzeyi F1 değerleri, bina etiketi bulunan 577 karede gözlem olarak hesaplandı; eşleştirilmiş güven aralığı içermez.',
+  falseAlarm:
+    'Model bu karede sağlam binaların bir kısmını yanlışlıkla yıkık olarak işaretledi; aynı karede kaçırılan hasar da bulunuyor.',
+  missedCollapse: 'Referans etikette yoğun yıkım bulunuyor, ancak modelin tahmini daha düşük kaldı.',
+  opacity: 'Maske opaklığı',
+  nodata: 'Bina yok',
+  themeLight: 'Açık temaya geç',
+  themeDark: 'Koyu temaya geç',
 }
