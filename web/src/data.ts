@@ -183,5 +183,8 @@ export async function loadData(): Promise<Bundle> {
     return response.json()
   }
   const [manifest, geo] = await Promise.all([read('manifest.json'), read('tiles.geojson')])
-  return validate(manifest, geo)
+  const bundle = validate(manifest, geo)
+  if (import.meta.env.MODE === 'real' && (bundle.ornek || bundle.sonuc?.kaynak !== 'results/fewshot/b/test.json'))
+    throw new Error('B modelinin test verisi bekleniyor.')
+  return bundle
 }

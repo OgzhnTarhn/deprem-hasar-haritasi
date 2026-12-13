@@ -137,6 +137,24 @@ Eğitim Colab'da, ince defterlerle yapılır; adımlar [docs/colab.md](docs/cola
 
 Sonuç tabloları `uv run hasar readme` ile yenilenir (`--check` güncel olup olmadığını denetler).
 
+## B modelinin web haritası
+
+Yerelde `web/public/data/manifest.json` ve `tiles.geojson` hazırsa `web/` klasöründe
+`npm ci` ve ardından `npm run dev:real` çalıştırın. Üretim için `npm run build:real` kullanın.
+Bu komutlar B'nin kayıtlı test paketini bekler. Veri olmadan tasarımı incelemek için `npm run dev`
+ayrı ve açıkça işaretlenmiş örnek görünümü açar.
+
+İlk aktarımı temiz bir Git çalışma dizininde, `fewshot-kilidi` etiketi varken proje kökünden yapın.
+BRIGHT görüntüleri `data/bright/`, B tahminleri `data/fewshot_tahmin/b/` altında olmalı.
+Çıktı klasörü yeni olmalı. Komut her tahmini kayıtlı test matrisiyle doğrular ve model çalıştırmaz.
+
+```bash
+uv run --group arastirma hasar demo --pred data/fewshot_tahmin/b --data data/bright --results results --out web/public/data
+```
+
+Görseller ve derleme çıktıları Git dışında tutulur. Haritayı başka bir bilgisayarda çalıştırmak için
+paketi ayrıca taşıyın veya `VITE_DATA_URL` ile paketin bulunduğu dizini gösterin.
+
 ## Değişmez kurallar (özet)
 
 1. Türkiye'nin ne görüntüsü ne etiketi eğitimde, doğrulamada, seçimde veya ayarda kullanılır; zero-shot için Türkiye'ye
