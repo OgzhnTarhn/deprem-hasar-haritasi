@@ -343,3 +343,4 @@
     {data.ornek ? 'Temsilî veri · Gerçek hasarı göstermez.' : data.atif.join(' · ')}
   </footer>
 </main>
+{#if full && tile}<Viewer {data} {tile} bind:layer close={() => (full = false)} />{/if}
