@@ -62,7 +62,7 @@ from types import SimpleNamespace
 from hasar.data.download import INSTANCE_SUFFIX, prepare_bright, prepare_instances
 from hasar.data.events import DEFAULT_LIST_DIR, list_digest, load_standard_lists, make_zero_shot_split
 from hasar.data.summary import build_split_report
-from hasar.guard import FEWSHOT_SPLIT_FILE
+from hasar.guard import FEWSHOT_SPLIT_FILE, require_final_access
 from hasar.report import check_readme, update_readme
 
 _TURKEY_BLOCKS = Path("results/arastirma/turkiye_bloklar.json")
@@ -309,6 +309,22 @@ def _build_parser() -> argparse.ArgumentParser:
         default=_FEWSHOT_RESULTS / "kiyas",
         help="Kıyasların yazılacağı klasör.",
     )
+
+    analysis = subparsers.add_parser("analiz", help="Önbellekten Y2 ve SAR hata galerisi üret.")
+    y3 = subparsers.add_parser("analiz-y3", help="Ayrı transdüktif SAR analizini ve ana model kıyasını üret.")
+    for command in (analysis, y3):
+        command.add_argument("--data", type=Path, default=Path("data/bright"))
+        command.add_argument("--final-dir", type=Path, default=Path("results/ana"))
+        command.add_argument("--out", type=Path, default=Path("results/analiz"))
+        command.add_argument("--blocks", type=Path, default=_TURKEY_BLOCKS)
+    analysis.add_argument("--cache", type=Path, required=True)
+    analysis.add_argument("--instances", type=Path, default=Path("data/ornekler"))
+    analysis.add_argument("--gallery-k", type=int, default=12)
+    analysis.add_argument("--groups", type=Path, help="Şehir yerine kullanılacak kare → sensör JSON eşlemesi.")
+    y3.add_argument("--config", type=Path, default=Path("configs/ana.yaml"))
+    y3.add_argument("--runs", type=Path, default=Path("data/kosular"))
+    y3.add_argument("--device", default="cuda")
+    y3.add_argument("--previous", type=Path, help="Yerel Y3 matrislerini doğrula ve çıkarım yapmadan raporla.")
 
     readme = subparsers.add_parser("readme", help="README sonuç tablolarını results/ dosyalarından üret.")
     readme.add_argument("--readme", type=Path, default=Path("README.md"), help="Güncellenecek README dosyası.")
@@ -633,6 +649,46 @@ def _run_fewshot_compare(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_analysis(args: argparse.Namespace) -> int:
+    from hasar.analysis.runner import run_cache_analyses
+    from hasar.analysis.transductive_run import run_transductive_y3
+    from hasar.eval.bootstrap import turkey_blocks
+
+    access = require_final_access(Path.cwd())
+    if args.command == "analiz-y3":
+        run_transductive_y3(
+            args.config,
+            args.data,
+            args.runs,
+            args.final_dir,
+            args.out,
+            args.blocks,
+            access=access,
+            device=args.device,
+            previous=args.previous,
+        )
+    else:
+        if args.gallery_k < 1:
+            raise ValueError("--gallery-k pozitif olmalı.")
+        if args.groups:
+            groups = json.loads(args.groups.read_text(encoding="utf-8"))
+            if not isinstance(groups, dict) or not all(isinstance(v, str) for v in groups.values()):
+                raise ValueError("--groups kare adlarını grup adlarına eşlemeli.")
+        else:
+            groups = {name: city for name, (city, _) in turkey_blocks(args.blocks).items()}
+        run_cache_analyses(
+            args.cache,
+            args.data,
+            args.instances,
+            args.out,
+            final_dir=args.final_dir,
+            access=access,
+            gallery_k=args.gallery_k,
+            groups=groups,
+        )
+    return 0
+
+
 def _run_readme(args: argparse.Namespace) -> int:
     """Regenerate the README result table, or check it with ``--check`` (exit 1 when stale)."""
     if args.check:
@@ -730,6 +786,8 @@ def _run_demo(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Parse ``argv`` and run the selected subcommand; return its exit code."""
     args = _build_parser().parse_args(argv)
+    if args.command in ("analiz", "analiz-y3"):
+        return _run_analysis(args)
     if args.command == "indir":
         return _run_indir(args)
     if args.command == "ornekler":
