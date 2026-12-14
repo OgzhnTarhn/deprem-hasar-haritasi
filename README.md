@@ -7,9 +7,18 @@ karşılaştırabilir, yanlış alarmları ve kaçırılan yıkımları inceleye
 [Yerelde çalıştır](#hızlı-başlangıç) · [Sonuçlar](#sonuçlar) · [Model kartı](docs/model-karti.md) ·
 [Mimari](docs/proje-haritasi.md#bugünkü-veri-akışı) · [English](README.en.md) · [Katkı](CONTRIBUTING.md) · [Atıf](CITATION.cff) · [Değişiklikler](CHANGELOG.md)
 
-![Temsili mahallede optik görüntü ile radar ve tahmin katmanını karşılaştıran sürgü](docs/gorseller/ornek-giris.png)
+**[▶ Harita demosu · 26 saniye](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/raw/refs/heads/main/docs/gorseller/harita-demo.mp4)** · Türkçe altyazılı MP4 · [Sabit görsel](docs/gorseller/ornek-giris.png)
 
-*Ekran görüntüleri sentetik örnek modundan alınmıştır. Gerçek bir adresin hasar durumunu göstermez.*
+<a href="https://github.com/OgzhnTarhn/deprem-hasar-haritasi/raw/refs/heads/main/docs/gorseller/harita-demo.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/gorseller/ornek-giris.png">
+    <img src="docs/gorseller/harita-onizleme.gif" width="100%" alt="Tam demoyu aç. Sürgüyle deprem öncesi optik görüntü ve deprem sonrası radar üzerindeki tahminler karşılaştırılıyor.">
+  </picture>
+</a>
+
+Video, bir karede tahmin ve referans etiketinin nasıl karşılaştırıldığını ve belirsizlik katmanının nasıl açıldığını gösterir.
+
+*Demo ve ekran görüntülerindeki binalar temsilidir. Gerçek hasar durumunu göstermez.*
 
 | Araştırma sorusu | Verinin kullanımı | Sonuç |
 |---|---|---|

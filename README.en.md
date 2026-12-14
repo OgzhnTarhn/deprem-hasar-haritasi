@@ -4,9 +4,18 @@
 
 Can a model trained on earlier disasters distinguish intact, damaged and destroyed buildings after an earthquake it has never seen? This project pairs pre-event optical imagery with post-event synthetic aperture radar (SAR). It evaluates DamageFormer on the February 2023 earthquakes in Türkiye and lets readers inspect the errors on an interactive map.
 
-![Synthetic buildings with a slider between optical imagery and simulated SAR predictions](docs/gorseller/ornek-giris.png)
+**[▶ Map demo · 26 seconds](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/raw/refs/heads/main/docs/gorseller/harita-demo.mp4)** · MP4 with Turkish captions · [Still image](docs/gorseller/ornek-giris.png)
 
-*Both screenshots use synthetic imagery. They show the interface and carry no information about damage at real addresses.*
+<a href="https://github.com/OgzhnTarhn/deprem-hasar-haritasi/raw/refs/heads/main/docs/gorseller/harita-demo.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/gorseller/ornek-giris.png">
+    <img src="docs/gorseller/harita-onizleme.gif" width="100%" alt="Open the full demo. A slider compares pre-event optical imagery with synthetic radar imagery and damage predictions.">
+  </picture>
+</a>
+
+The video shows how to open a tile, compare predictions with reference labels and inspect the uncertainty layer.
+
+*The demo and screenshots use synthetic buildings. They do not show damage at real addresses.*
 
 ## What the experiments show
 
