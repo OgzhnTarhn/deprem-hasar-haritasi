@@ -192,26 +192,34 @@
     </div>
   </section>
   <section class="city-index wrap" id="sehirler" data-section="sehirler" aria-label="Şehir seçimi">
-    <div class="between">
-      <h2>Şehirleri keşfet</h2>
-      <a href="#kesfet">Tüm kareler <Icon name="arrow" size={17} /></a>
-    </div>
+    <h2>Şehirleri keşfet</h2>
+    <p class="city-intro">
+      {data.ornek
+        ? copy.example
+        : 'mIoU, şehirdeki tahminlerin referans etiketlerle ne kadar örtüştüğünü gösterir.'}
+    </p>
     <div class="city-grid">
       {#each data.sehirler as item}
         {@const preview = data.tiles.filter((t) => t.properties.sehir === item.ad)
           .sort((a,b) => b.properties.piksel.yikik - a.properties.piksel.yikik)[0]}
         <a href={route(item.ad)}>
           <img loading="lazy" alt="" src={image(preview, 'kucuk')} />
-          <strong>{item.ad}</strong>
+          <strong class="city-name">{item.ad}</strong>
           <div class="city-meta">
             <small>{item.adet} kare</small>
             {#if item.miou_pct != null}
-              <span class="badge city-miou">{number(item.miou_pct)} mIoU</span>
+              <span class="city-miou">{number(item.miou_pct)} mIoU</span>
             {/if}
           </div>
-          <Icon name="arrow" size={16} />
+          <Icon name="arrow" size={19} />
         </a>
       {/each}
+      <a class="all-tiles" href="#kesfet">
+        <span class="map-symbol"><Icon name="map" size={38} /></span>
+        <strong class="city-name">Tüm kareler</strong>
+        <div class="city-meta">{data.sehirler.length} şehir · {data.tiles.length} {data.ornek ? 'örnek kare' : 'test karesi'}</div>
+        <Icon name="arrow" size={19} />
+      </a>
     </div>
   </section>
   <section class="cities wrap" data-section="sehirler" aria-label="Şehirler">
