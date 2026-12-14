@@ -1,7 +1,24 @@
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
 import type { StyleSpecification } from 'maplibre-gl'
 import { expect, it, vi } from 'vitest'
-import { prepareBasemap } from './basemap'
+import { basemapTheme, prepareBasemap } from './basemap'
+
+it('Koyu tema alt haritayı değiştirir ve açık temanın özgün renklerini geri yükler', () => {
+  const style: StyleSpecification = {
+    version: 8,
+    sources: {},
+    layers: [{ id: 'base', type: 'background', paint: { 'background-color': '#fff' } }],
+  }
+  const setPaintProperty = vi.fn()
+  const change = basemapTheme({ getStyle: () => style, setPaintProperty })
+  style.layers.push({ id: 'areas', type: 'fill', source: 'tiles', paint: { 'fill-color': '#f00' } })
+  change(true)
+  change(true)
+  expect(setPaintProperty).toHaveBeenCalledOnce()
+  expect(setPaintProperty).toHaveBeenCalledWith('base', 'background-color', expect.not.stringMatching(/^#fff$/))
+  change(false)
+  expect(setPaintProperty).toHaveBeenLastCalledWith('base', 'background-color', '#fff')
+})
 
 it('Yol numarası olmayan çizgileri uyarı vermeden eler ve mevcut filtreyi korur', () => {
   const ids = ['highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us']

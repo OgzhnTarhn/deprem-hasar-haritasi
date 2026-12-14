@@ -1,7 +1,7 @@
 import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { image, type Tile, type Layer, type Bundle } from './data'
-import { prepareBasemap } from './basemap'
+import { basemapTheme, prepareBasemap } from './basemap'
 
 export interface View {
   tiles: Tile[]
@@ -236,8 +236,10 @@ export function createMap(
     if (map.getLayer('hover-outline')) map.setFilter('hover-outline', ['==', 'ad', ''])
     onHover?.(null)
   }
+  let setBasemapTheme: ReturnType<typeof basemapTheme>
   const themeObserver = new MutationObserver(() => {
     if (!alive || !loaded) return
+    setBasemapTheme(document.documentElement.dataset.theme === 'dark')
     const { accent } = readThemeColors()
     if (map.getLayer('areas')) map.setPaintProperty('areas', 'fill-color', areaFillColor())
     if (map.getLayer('hover-outline')) map.setPaintProperty('hover-outline', 'line-color', accent)
@@ -286,6 +288,8 @@ export function createMap(
   map.once('style.load', () => {
     if (!alive) return
     clearTimeout(timer)
+    setBasemapTheme = basemapTheme(map)
+    setBasemapTheme(document.documentElement.dataset.theme === 'dark')
     map.addSource('features', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
     const { accent } = readThemeColors()
     map.addLayer({
