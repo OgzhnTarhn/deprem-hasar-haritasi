@@ -107,6 +107,11 @@
     }
     hadTile = open
   })
+  $effect(() => {
+    if (!mobile || tile || panel) return
+    const active = document.getElementById(city ? 'city-' + city : 'all-cities')
+    active?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+  })
   function reset() {
     order = 'damage'
     query = ''
