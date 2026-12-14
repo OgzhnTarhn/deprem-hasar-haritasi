@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deprem Hasar Haritası · Araştırma özeti</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf8f2;color:#251f1c;font:17px/1.48 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:3vw 5vw}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;border-bottom:1px solid #bdb4a8;padding-bottom:1em}
+header,small,footer{font-size:.82em}
+header{font-weight:650;color:#93400e;letter-spacing:.04em}
+h1,h2{font:600 2em/1.08 Georgia,serif;letter-spacing:-.035em;margin:.45em 0}
+h1{font-size:clamp(2.5em,6vw,5em)}
+p{margin:.55em 0}a{color:#8e3a07;text-underline-offset:3px}
+.lead{font:1.4em/1.35 Georgia,serif;max-width:49em}
+section{margin:2em 0;display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:3em}
+figure{margin:0}img,video{width:100%;display:block;border:1px solid #d4cabe}
+figure:has(video) img{display:none}figcaption{font-size:.8em;margin-top:.5em}
+strong{color:#8e3a07}small{display:block;color:#584e47}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left}td,th{padding:.5em .25em;border-bottom:1px solid #d4cabe}
+td{width:32%;text-align:right}td span{display:block;padding:.2em .4em;background:linear-gradient(90deg,#eadfce var(--value),transparent var(--value))}
+tbody tr:last-child{font-weight:bold}
+main[data-focus="a"] td:nth-child(2) span,main[data-focus="b"] td:nth-child(3) span{background:linear-gradient(90deg,#eebc91 var(--value),transparent var(--value))}
+button{font:inherit;cursor:pointer;border:1px solid #a99989;padding:.5em .75em;background:transparent;color:inherit;border-radius:5px}
+button[aria-pressed=true]{background:#33251d;color:white}
+.note{border-left:4px solid #ad5018;padding-left:1em}
+footer{border:0;border-top:1px solid #bdb4a8;margin-top:2em;padding-top:1em;flex-wrap:wrap}
+@media screen and (max-width:800px){section{display:block}figure,table{margin-top:1em}body{font-size:16px}}
+@page{size:A4;margin:13mm}
+@media print{
+body{font-size:10.6pt;background:white;print-color-adjust:exact}
+main{padding:0}section{margin:2em 0;gap:1.5em;grid-template-columns:1fr 1.18fr}
+h1{font-size:34pt}h2{font-size:18pt}.lead{font-size:14pt}
+video,button{display:none}figure:has(video) img{display:block}
+}
+</style>
+<main data-focus="b">
+<header><span>OĞUZHAN TARHAN</span><span>UZAKTAN ALGILAMA / 6 ŞUBAT 2023</span></header>
+<h1>Deprem Hasar Haritası</h1>
+<p class="lead">Ortalama puan arttığında model yıkılan binaları daha iyi buluyor mu? Türkiye deneyinde kazancın hangi sınıftan geldiğini inceledim.</p>
+<section>
+<div><small>GENELLEME · [ZS-EVENT mIoU]</small>
+<h2>İlk kazanç sağlam binalardaydı</h2>
+<p>DamageFormer, deprem öncesi optik görüntüyle deprem sonrası radarı birlikte kullandı. Türkiye eğitim ve model seçimi dışında kaldı.</p>
+<p>Ana model <strong>$zero</strong> puan aldı. Hazır modele göre fark <strong>$baseline</strong>.</p>
+<p>SAR artırımı ana modelle protokole göre eşit çıktı.</p></div>
+<figure><img src="data:image/png;base64,$poster" alt="Temsili mahallede optik ve radar karşılaştırması">$video<figcaption>Temsili görüntüler · Haritada tahmin ve etiket aynı karede karşılaştırılır.</figcaption></figure>
+</section>
+<section>
+<div><small>UYARLAMA · [FS-EVENT mIoU]</small>
+<h2>En büyük artış yıkık sınıfında</h2>
+<p>A ve B aynı yerel örnekleri gördü. B, hasarlı ve yıkık piksellerdeki hatalara daha fazla ağırlık verdi. Hasarlı sınıfının IoU değeri iki kolda da düşük kaldı.</p>
+<p>B − A farkı <strong>$delta</strong>.</p>
+<button data-arm="a" aria-pressed="false">A’yı vurgula</button>
+<button data-arm="b" aria-pressed="true">B’yi vurgula</button>
+</div>
+<div><small>AYNI $count TEST KARESİ · [FS-EVENT IoU]</small>
+<table aria-label="Sınıf puanları"><thead><tr><th>Sınıf</th><th>A · Düz</th><th>B · Ağırlıklı</th></tr></thead><tbody>$body</tbody></table>
+<small>mIoU, arka plan dahil dört sınıfın ortalamasıdır. Farklar yuvarlama öncesi hesaplanır.</small></div>
+</section>
+<p class="note"><b>Yorum sınırı.</b> Uyarlama ve test bölgeleri aynı depremden geliyor. Yeni bir afet için başarı garantisi yoktur. Tahminler bina güvenliği kararı için kullanılamaz.</p>
+<footer><span>BRIGHT · DamageFormer · Şehir katmanlı eşleştirilmiş blok bootstrap</span>
+<a href="https://github.com/OgzhnTarhn/deprem-hasar-haritasi/blob/main/docs/bulgular.md">Ölçümler ve kaynaklar</a></footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('button[data-arm]')
+for(const b of buttons)b.onclick=()=>{
+ document.querySelector('main').dataset.focus=b.dataset.arm
+ for(const button of buttons)button.setAttribute('aria-pressed',String(button===b))
+}
+</script>
+</html>

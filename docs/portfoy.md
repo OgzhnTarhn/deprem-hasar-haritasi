@@ -1,5 +1,7 @@
 # Deprem Hasar Haritası
 
+[Çevrimdışı sunum, tek sayfalık özet ve mülakat soruları](sunum.md)
+
 [Proje](../README.md) · [Görsel mimari](proje-haritasi.md#bugünkü-veri-akışı) · [Deney kayıtları](bulgular.md)
 
 ## Türkçe özet
