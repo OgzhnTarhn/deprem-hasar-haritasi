@@ -1,4 +1,5 @@
-import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
+import type { GeoJSONSource, LngLatBoundsLike } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { image, type Tile, type Layer, type Bundle } from './data'
 import { basemapTheme, prepareBasemap } from './basemap'
