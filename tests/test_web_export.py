@@ -57,8 +57,15 @@ def prepare(tmp_path):
 
 def test_static_package(tmp_path):
     args = prepare(tmp_path)
+    folder = args[2] / "fewshot/b"
+    f1 = json.loads((folder / "test.json").read_text())
+    f1["metric_tag"] = "[FS-EVENT bina-makro-F1]"
+    f1["values"] = {"macro_f1_pct": 51.0}
+    f1["extra"]["tiles_with_instances"] = 1
+    (folder / "test_bina_f1.json").write_text(json.dumps(f1))
     output = export_data(*args)
     manifest = json.loads(output.read_text(encoding="utf-8"))
+    assert manifest["sonuc"]["bina"]["tiles_with_instances"] == 1
     assert manifest["sonuc"]["miou_pct"] == 42.88
     assert manifest["kiyas"][1]["diff_pct"] == 0.1
     with np.load(args[2] / "fewshot/b" / MATRICES) as matrices:

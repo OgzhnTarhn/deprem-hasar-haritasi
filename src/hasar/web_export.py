@@ -142,9 +142,23 @@ def _results(root, names):
     score = {**test.values, "metric_tag": test.metric_tag, "kaynak": "results/fewshot/b/test.json"}
     if (folder / "test_bina_f1.json").exists():
         f1 = read_result(folder / "test_bina_f1.json")
-        if f1.extra["run_id"] != done["run_id"] or f1.extra["split_sha256"] != digest:
+        count = f1.extra.get("tiles_with_instances")
+        if (
+            f1.extra["run_id"] != done["run_id"]
+            or f1.extra["split_sha256"] != digest
+            or f1.model != test.model
+            or f1.split != test.split
+            or f1.metric_tag != "[FS-EVENT bina-makro-F1]"
+            or type(count) is not int
+            or not 0 < count <= len(names)
+        ):
             raise ValueError("Bina F1 kaydı farklı bir koşuya ait.")
-        score["bina"] = {**f1.values, "metric_tag": f1.metric_tag, "kaynak": "results/fewshot/b/test_bina_f1.json"}
+        score["bina"] = {
+            **f1.values,
+            "tiles_with_instances": count,
+            "metric_tag": f1.metric_tag,
+            "kaynak": "results/fewshot/b/test_bina_f1.json",
+        }
     comparisons = []
     for stem in ("b_vs_a", "b_vs_zs-ana"):
         relative = f"fewshot/kiyas/{stem}.json"

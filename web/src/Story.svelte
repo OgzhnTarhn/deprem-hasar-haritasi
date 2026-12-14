@@ -407,7 +407,7 @@
                     </div>
                   {/if}
                 </div>
-                <p class="meta">{copy.buildingNote}</p>
+                <p class="meta">{copy.buildingNote(bina.tiles_with_instances)}</p>
                 {#if bina.kaynak}
                   <a href={github + '/blob/main/' + bina.kaynak}>Bina F1 kaydı</a>
                 {/if}

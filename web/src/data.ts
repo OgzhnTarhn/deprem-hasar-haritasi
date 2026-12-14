@@ -40,6 +40,7 @@ interface Score {
   iou_destroyed_pct: number
   kaynak: string
   bina?: {
+    tiles_with_instances?: number
     macro_f1_pct: number
     metric_tag: string
     buildings?: number
@@ -192,6 +193,10 @@ export function validate(m: Manifest, geo: FeatureCollection<Polygon, Properties
     if (m.sonuc !== null || m.kiyas.length || m.sehirler.some((c) => c.miou_pct !== null)) fail()
   } else {
     if (m.sonuc?.metric_tag !== '[FS-EVENT mIoU]' || !m.sonuc.kaynak) fail()
+    const score = m.sonuc?.bina
+    const count = score?.tiles_with_instances
+    if (score && (score.metric_tag !== '[FS-EVENT bina-makro-F1]' || !Number.isFinite(score.macro_f1_pct))) fail()
+    if (count !== undefined && (!Number.isInteger(count) || count < 1 || count > geo.features.length)) fail()
     if (m.sehirler.some((c) => !Number.isFinite(c.miou_pct))) fail()
     if (
       m.kiyas.length !== 2 ||

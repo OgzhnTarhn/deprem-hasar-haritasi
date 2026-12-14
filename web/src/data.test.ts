@@ -98,6 +98,11 @@ describe('Keşif', () => {
       })),
     }
     expect(validate(result, geo).sonuc?.miou_pct).toBe(50)
+    const bina = { metric_tag: '[FS-EVENT bina-makro-F1]', macro_f1_pct: 55, tiles_with_instances: 3 }
+    const withF1 = (score: typeof bina) => validate({ ...result, sonuc: { ...result.sonuc, bina: score } }, geo)
+    expect(withF1(bina).sonuc?.bina?.tiles_with_instances).toBe(3)
+    expect(() => withF1({ ...bina, tiles_with_instances: 5 })).toThrow()
+    expect(() => withF1({ ...bina, metric_tag: '[ZS-EVENT bina-makro-F1]' })).toThrow()
     expect(() => validate({ ...result, ornek: true }, geo)).toThrow()
     expect(() => validate({ ...result, kiyas: [] }, geo)).toThrow()
     expect(() =>
