@@ -1,0 +1,28 @@
+{
+  "commit": "fa82cafcf79f4185f65a4b905ac632035b3e8027",
+  "config_hash": "708fdc1f5ecb",
+  "created_at": "2026-12-14T09:55:24.851405+00:00",
+  "extra": {
+    "analysis_commit": "db675a6ef2d6f220c285bb3d8d1ab761430c5ac9",
+    "buildings": 61132,
+    "cache_tiles": 607,
+    "tiles": 542
+  },
+  "metric_tag": "[ZS-EVENT bina-makro-F1, analist-butce]",
+  "model": "bright_damageformer",
+  "seed": 0,
+  "split": "zero_shot/test",
+  "values": {
+    "aurc": 0.15945665472388496,
+    "belirsizlik_10_macro_f1_pct": 41.30794672647921,
+    "belirsizlik_20_macro_f1_pct": 50.79211694931895,
+    "belirsizlik_5_macro_f1_pct": 35.55527702002761,
+    "buildings": 61132.0,
+    "hasar-olasiligi_10_macro_f1_pct": 43.44808385743338,
+    "hasar-olasiligi_20_macro_f1_pct": 55.4671911050161,
+    "hasar-olasiligi_5_macro_f1_pct": 37.05796451589126,
+    "rastgele_10_macro_f1_pct": 39.8158277941629,
+    "rastgele_20_macro_f1_pct": 48.250250953619116,
+    "rastgele_5_macro_f1_pct": 35.19625427844186
+  }
+}
