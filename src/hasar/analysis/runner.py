@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from hasar.analysis.gallery import panel, rank_tiles
+from hasar.analysis.gallery import group_summary, panel, rank_tiles
 from hasar.analysis.uncertainty import BuildingRecord, analyst_budget, building_records, risk_coverage
 from hasar.data.io import read_label, read_tile
 from hasar.eval.building import load_instances, rasterize_instances
@@ -119,6 +119,7 @@ def run_cache_analyses(
     final_dir: Path | str | None = None,
     access: TurkeyAccess | None = None,
     gallery_k: int = DEFAULT_GALLERY_K,
+    groups: dict[str, str] | None = None,
 ) -> dict[str, Path]:
     """Run the Phase 7 cache analyses and return the written paths.
 
@@ -130,7 +131,7 @@ def run_cache_analyses(
 
     Writes the analyst-budget record (``y2_butce.json``), the risk-coverage curve
     (``y2_risk_kapsam.json``) and the error gallery (``galeri/``). Returns the three paths keyed
-    ``butce``, ``risk_kapsam`` and ``galeri``.
+    ``butce``, ``risk_kapsam`` and ``galeri``. Optional groups add a breakdown on disk only.
     """
     cache_dir = Path(cache_dir)
     data_root = Path(data_root)
@@ -148,7 +149,8 @@ def run_cache_analyses(
     per_tile: dict[str, np.ndarray] = {}
     records: list[BuildingRecord] = []
 
-    for cache_path in sorted(cache_dir.glob("*.npz")):
+    paths = sorted(cache_dir.glob("*.npz"))
+    for cache_path in paths:
         name = cache_path.stem
         instance_file = instances_dir / f"{name}{INSTANCE_SUFFIX}"
         if not instance_file.is_file():
@@ -165,6 +167,8 @@ def run_cache_analyses(
         per_tile[name] = confusion_matrix(label, pred)
         records.extend(building_records(name, label, instance_map, clf_tta))
 
+    if groups is not None and not records:
+        raise ValueError("Y2 için önbellekle eşleşen etiketli bina bulunamadı.")
     budget_path = write_result(
         out_dir / BUDGET_FILE,
         ResultRecord(
@@ -175,10 +179,18 @@ def run_cache_analyses(
             commit=headline.commit,
             config_hash=headline.config_hash,
             seed=headline.seed,
-            extra={"tiles": len(per_tile), "buildings": len(records)},
+            extra={
+                "tiles": len(per_tile),
+                "cache_tiles": len(paths),
+                "buildings": len(records),
+                "analysis_commit": access.commit if access else None,
+            },
         ),
     )
     risk_path = _write_risk_coverage(out_dir / RISK_COVERAGE_FILE, records)
     gallery_path = _write_gallery(out_dir / GALLERY_DIR, per_tile, cache_dir, data_root, access, gallery_k)
+    if groups is not None:
+        breakdown = json.dumps(group_summary(per_tile, groups), indent=2, ensure_ascii=False)
+        (gallery_path.parent / "kirilim.json").write_text(breakdown + "\n", encoding="utf-8")
 
     return {"butce": budget_path, "risk_kapsam": risk_path, "galeri": gallery_path}

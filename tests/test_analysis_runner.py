@@ -239,6 +239,24 @@ def test_gallery_writes_worst_tiles(tmp_path: Path) -> None:
         assert name in serialized, name
 
 
+def test_grouped_analysis_rejects_empty_intersection(tmp_path: Path) -> None:
+    tree = setup_tree(tmp_path)
+    tree["instances_dir"] = tmp_path / "missing"
+    with pytest.raises(ValueError, match="etiketli bina"):
+        run(tree, groups={})
+    assert not (tree["out_dir"] / "y2_butce.json").exists()
+
+
+def test_optional_groups_preserve_return_keys(tmp_path: Path) -> None:
+    tree = setup_tree(tmp_path)
+    path = tree["out_dir"] / "galeri/kirilim.json"
+    original = run(tree)
+    assert not path.exists()
+    assert run(tree, groups={NAMES[0]: "Şehir"}) == original
+    groups = json.loads(path.read_text(encoding="utf-8"))
+    assert groups["Şehir"]["tiles"] == groups["bilinmiyor"]["tiles"] == 1
+
+
 def test_gallery_k_limits_tiles(tmp_path: Path) -> None:
     tree = setup_tree(tmp_path)
 
