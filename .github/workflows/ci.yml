@@ -43,8 +43,11 @@ jobs:
       - name: Format kontrolü
         run: uv run ruff format --check .
 
+      - name: CPU test bağımlılıklarını kur
+        run: uv pip install --torch-backend cpu --extra train -r pyproject.toml
+
       - name: Testler
-        run: uv run pytest -q
+        run: uv run --no-sync pytest -q
 
       - name: Notebook'lar temiz mi
         run: |
