@@ -5,7 +5,7 @@ bina hasarını piksel düzeyinde tahmin ediyor. Etkileşimli haritada tahminler
 karşılaştırabilir, yanlış alarmları ve kaçırılan yıkımları inceleyebilirsiniz.
 
 [Yerelde çalıştır](#hızlı-başlangıç) · [Sonuçlar](#sonuçlar) · [Model kartı](docs/model-karti.md) ·
-[Mimari](docs/proje-haritasi.md#bugünkü-veri-akışı) · [English summary](docs/portfoy.md#english-summary)
+[Mimari](docs/proje-haritasi.md#bugünkü-veri-akışı) · [English](README.en.md) · [Katkı](CONTRIBUTING.md) · [Atıf](CITATION.cff) · [Değişiklikler](CHANGELOG.md)
 
 ![Temsili mahallede optik görüntü ile radar ve tahmin katmanını karşılaştıran sürgü](docs/gorseller/ornek-giris.png)
 
