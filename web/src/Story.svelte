@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { image, route, number, percent, shortId, type Bundle, type Layer } from './data'
+  import { image, route, number, percent, shortId, type Bundle, type Layer, type Tile } from './data'
   import { copy, github, labels } from './content/tr'
   import { getTheme, applyTheme, type Theme } from './theme'
   import Compare from './Compare.svelte'
@@ -17,7 +17,8 @@
   const hero = $derived(getTile(data.sahneler.kare))
   let layer = $state<Layer>('tahmin')
   let theme = $state<Theme>(getTheme())
-  let full = $state(false)
+  let viewerTile = $state.raw<Tile>()
+  let comparison = $state(false)
   let menu = $state(false)
   let active = $state('hikaye')
   let cityIndex = $state(0)
@@ -152,7 +153,7 @@
         hero
         expand={() => {
           layer = 'tahmin'
-          full = true
+          viewerTile = hero
         }}
       />
       <figcaption class="between">
@@ -272,7 +273,7 @@
       <p>Çizgiyi sürükleyin veya ok tuşlarını kullanın. Sağda seçtiğiniz katmanı göreceksiniz.</p>
       <Legend {data} {layer} />
     </div>
-    <div class="wide"><Compare tile={hero} {layer} expand={() => (full = true)} /></div>
+    <div class="wide"><Compare tile={hero} {layer} expand={() => (viewerTile = hero)} /></div>
   </section>
   <section class="section wrap" id="sonuclar" data-section="sonuclar">
     <div class="section-intro">
@@ -317,9 +318,18 @@
               </figure>
             {/each}
           </div>
-          <a href={route(tile.properties.sehir, tile)}
-            >{tile.properties.sehir} · Kare {shortId(tile)}<Icon name="arrow" /></a
-          >
+          <div class="between error-actions">
+            <button
+              aria-label={title + ' için tahmin ve etiketi karşılaştır'}
+              onclick={() => {
+                comparison = true
+                viewerTile = tile
+              }}
+            ><Icon name="slider" size={18} /> Sürgüyle karşılaştır</button>
+            <a href={route(tile.properties.sehir, tile)}
+              >{tile.properties.sehir} · Kare {shortId(tile)}<Icon name="arrow" /></a
+            >
+          </div>
         </article>
       {/each}
     </div>
@@ -433,13 +443,15 @@
     </select>
   </label>
 </footer>
-{#if full}
+{#if viewerTile}
   <Viewer
     {data}
-    tile={hero}
+    tile={viewerTile}
     bind:layer
+    bind:comparison
     close={() => {
-      full = false
+      viewerTile = undefined
+      comparison = false
       if (layer !== 'tahmin' && layer !== 'etiket' && layer !== 'belirsizlik') layer = 'tahmin'
     }}
   />

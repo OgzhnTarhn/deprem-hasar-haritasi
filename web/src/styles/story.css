@@ -307,6 +307,21 @@
   font-size: var(--sm);
   line-height: 1.55;
 }
+.error-actions {
+  gap: var(--s2);
+  font-size: var(--sm);
+}
+.error-actions button {
+  background: var(--wash);
+  color: var(--accent);
+  border-radius: var(--radius);
+  padding-inline: var(--s3);
+  font-weight: 600;
+}
+.error-actions button:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
 .error-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
