@@ -195,6 +195,33 @@
   background: var(--surface);
   font-size: var(--body);
 }
+.search-field {
+  position: relative;
+  color: var(--ink-3);
+}
+.search-field > svg,
+.search-field kbd {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.search-field > svg {
+  inset-inline-start: var(--s3);
+}
+.search-field kbd {
+  inset-inline-end: var(--s3);
+}
+.panel .search-field input {
+  padding-inline-start: var(--s10);
+  color: var(--ink);
+}
+.search-field:has(kbd) input {
+  padding-inline-end: var(--s10);
+}
+.search-field:focus-within > svg {
+  color: var(--accent);
+}
 .panel input::placeholder {
   color: var(--ink-3);
 }
@@ -241,8 +268,22 @@
   border-radius: var(--radius);
   font-size: var(--xs);
 }
+.tile-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .tile-link > small {
   margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: var(--ink-2);
+}
+.tile-link[aria-current] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.tile-link[aria-current] > small {
+  color: var(--accent);
+  font-weight: 650;
 }
 .tile-link small {
   display: block;
@@ -252,6 +293,7 @@
   background: var(--wash);
 }
 .tile-link img {
+  flex: none;
   width: var(--hit);
   height: var(--hit);
   border-radius: var(--s1);
@@ -354,8 +396,38 @@
   gap: 2px;
 }
 .stepper {
+  position: relative;
   background: var(--paper);
   border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+.stepper .tile-position {
+  color: var(--ink-2);
+}
+.stepper strong {
+  color: var(--ink);
+}
+.stepper i {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 2px;
+  border-radius: var(--pill);
+  background: var(--accent);
+  transition: width var(--ease);
+  pointer-events: none;
+}
+.ratio-row strong,
+.ratio-delta strong {
+  font-variant-numeric: tabular-nums;
+}
+.ratio-delta {
+  background: var(--paper);
+  border-radius: var(--s2);
+  padding: var(--s2) var(--s3);
+  gap: var(--s1);
+}
+.ratio-delta strong {
+  color: var(--accent);
 }
 .notice:not(:empty) {
   position: absolute;

@@ -328,19 +328,23 @@
             <label for="search">Kare ara</label>
             <button class="text-button" disabled={!hasFilters} onclick={reset}>Sıfırla</button>
           </div>
-          <input
-            id="search"
-            type="search"
-            placeholder="Şehir veya kare no"
-            bind:value={query}
-            oninput={filterChanged}
-            onkeydown={(event) => {
-              if (event.key === 'Enter' && !event.isComposing && visible.length) {
-                const first = visible[0]
-                location.hash = route(first.properties.sehir, first)
-              }
-            }}
-          />
+          <div class="search-field">
+            <Icon name="search" size={18} />
+            <input
+              id="search"
+              type="search"
+              placeholder="Şehir veya kare no"
+              bind:value={query}
+              oninput={filterChanged}
+              onkeydown={(event) => {
+                if (event.key === 'Enter' && !event.isComposing && visible.length) {
+                  const first = visible[0]
+                  location.hash = route(first.properties.sehir, first)
+                }
+              }}
+            />
+            {#if !query && !mobile}<kbd aria-hidden="true">/</kbd>{/if}
+          </div>
           <details
             ontoggle={(e) => {
               if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'nearest' })
@@ -394,11 +398,11 @@
                   onclick={() => (panel = false)}
                 >
                   <img alt="" src={image(item, 'kucuk')} loading="lazy" />
-                  <span>{item.properties.sehir}<small>Kare {shortId(item)}</small></span>
+                  <span class="tile-name">{item.properties.sehir}<small>Kare {shortId(item)}</small></span>
                   <small>
                     {#if order === 'diff'}
                       {@const delta = damageDelta(item)}
-                      {delta != null ? signed(delta) + ' puan' : percent(item.properties.hasar_orani)}
+                      {delta != null ? signed(delta) + ' puan' : 'Hesaplanamadı'}
                     {:else}
                       {percent(item.properties.hasar_orani)}
                     {/if}
@@ -466,7 +470,8 @@
             disabled={options.length < 2}
             onclick={() => move(-1)}><Icon name="prev" /></button
           >
-          <span>{position + 1} / {options.length} kare</span>
+          <span class="tile-position"><strong>{position + 1}</strong> / {options.length} kare</span>
+          <i aria-hidden="true" style:width={((position + 1) / options.length) * 100 + '%'}></i>
           <button
             class="icon"
             aria-label="Sonraki kare"
@@ -496,9 +501,9 @@
               <strong>{percent(ratio)}</strong>
             </p>
           {/each}
-          <p class="between">
-            Fark (Tahmin − Etiket)
-            <strong>{tileDelta != null ? signed(tileDelta) + ' puan' : '—'}</strong>
+          <p class="between ratio-delta">
+            <span>Tahmin − Etiket</span>
+            <strong>{tileDelta != null ? signed(tileDelta) + ' puan' : 'Hesaplanamadı'}</strong>
           </p>
           {#if shares}
             <div class="pixel-breakdown">
