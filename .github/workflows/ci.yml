@@ -54,5 +54,6 @@ jobs:
           shopt -s nullglob
           files=(notebooks/*.ipynb)
           if [ ${#files[@]} -gt 0 ]; then
-            uv run nbstripout --verify "${files[@]}"
+            # Ana defterin tarihi uyarı hücresi sabit bir kimlikle denetlenir.
+            uv run nbstripout --verify --keep-id "${files[@]}"
           fi
