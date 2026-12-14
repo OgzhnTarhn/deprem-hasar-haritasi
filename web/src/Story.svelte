@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { image, route, number, percent, shortId, type Bundle, type Layer, type Tile } from './data'
+  import { image, route, number, percent, shortId, storySrcset, type Bundle, type Layer, type Tile } from './data'
   import { copy, github, labels } from './content/tr'
   import { getTheme, applyTheme, type Theme } from './theme'
   import Compare from './Compare.svelte'
@@ -79,8 +79,6 @@
 <svelte:window onkeydown={key} />
 <svelte:head>
   <title>Deprem Hasar Haritası · 6 Şubat 2023</title>
-  <link rel="preload" as="image" href={image(hero, 'once')} />
-  <link rel="preload" as="image" href={image(hero, 'sonra')} />
 </svelte:head>
 <a class="skip" href="#hikaye">İçeriğe atla</a>
 <header class="mast">
@@ -178,6 +176,8 @@
           <img
             loading="lazy"
             src={image(hero, side === 'once' ? 'once' : 'sonra')}
+            srcset={storySrcset(hero, side === 'once' ? 'once' : 'sonra')}
+            sizes="(max-width: 600px) 45vw, 520px"
             alt={hero.properties.sehir +
               ' ' +
               shortId(hero) +

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { image, shortId, type Tile, type Layer } from './data'
+  import { image, shortId, storySrcset, type Tile, type Layer } from './data'
   import { layers } from './content/tr'
   import Icon from './Icon.svelte'
   let {
@@ -69,6 +69,9 @@
     <img
       alt={name + (compareLabels ? ' · SAR' : ' · Deprem öncesi optik görüntü')}
       src={image(tile, compareLabels ? 'sonra' : 'once')}
+      srcset={hero ? storySrcset(tile, 'once') : undefined}
+      sizes={hero ? '(max-width: 600px) 90vw, 620px' : undefined}
+      fetchpriority={hero ? 'high' : 'auto'}
       loading={hero || full ? 'eager' : 'lazy'}
       onerror={() => (failedSource = source)}
     />
@@ -80,6 +83,9 @@
       <img
         alt={name + ' · Deprem sonrası radar görüntüsü'}
         src={image(tile, 'sonra')}
+        srcset={hero ? storySrcset(tile, 'sonra') : undefined}
+        sizes={hero ? '(max-width: 600px) 90vw, 620px' : undefined}
+        fetchpriority={hero ? 'high' : 'auto'}
         loading={hero || full ? 'eager' : 'lazy'}
         onerror={() => (failedSource = source)}
       />

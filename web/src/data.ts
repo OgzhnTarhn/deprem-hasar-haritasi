@@ -129,6 +129,12 @@ export const image = (tile: Tile, layer: Layer | 'kucuk') =>
   '/' +
   layer +
   (layer === 'tahmin' || layer === 'etiket' ? '.png' : '.webp')
+export function storySrcset(tile: Tile, layer: 'once' | 'sonra') {
+  const id = import.meta.env.STORY_PREVIEW
+  if (!id || tile.properties.ad !== id) return undefined
+  return `./assets/${id}-${layer}-720.webp 720w, ${image(tile, layer)} ${id.startsWith('ornek_') ? 900 : 1024}w`
+}
+
 export const route = (city?: string, tile?: Tile) =>
   '#kesfet' +
   (city ? '/' + encodeURIComponent(city) : '') +
@@ -255,7 +261,24 @@ export async function loadData(): Promise<Bundle> {
     if (!response.ok) throw new Error(file)
     return response.json()
   }
-  const [manifest, geo] = await Promise.all([read('manifest.json'), read('tiles.geojson')])
+  async function geometry() {
+    if (import.meta.env.STORY_PREVIEW && typeof DecompressionStream !== 'undefined') {
+      try {
+        const res = await fetch('./assets/tiles.geojson.gz')
+        if (res.ok) {
+          const bytes = new Uint8Array(await res.arrayBuffer())
+          // Some static servers send Content-Encoding and Chrome decodes the body.
+          if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(bytes))
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+          return await new Response(stream).json()
+        }
+      } catch {
+        // Fall back to the original package if the compressed copy is unavailable.
+      }
+    }
+    return read('tiles.geojson')
+  }
+  const [manifest, geo] = await Promise.all([read('manifest.json'), geometry()])
   const bundle = validate(manifest, geo)
   if (import.meta.env.MODE === 'real' && (bundle.ornek || bundle.sonuc?.kaynak !== 'results/fewshot/b/test.json'))
     throw new Error('B modelinin test verisi bekleniyor.')
