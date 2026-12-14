@@ -1,5 +1,7 @@
 # Veri ve model dosyaları
 /data/
+/output/
+/results/analiz/galeri/*.png
 *.zip
 *.tif
 *.tiff
