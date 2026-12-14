@@ -46,12 +46,71 @@ her bulgu, sayısını taşıyan `results/` dosyasını ve metrik etiketini gös
 
 ## Faz 7: Analizler (Türkiye önbelleğinden)
 
-| Analiz | Kod | Çıktı | Durum |
-|---|---|---|---|
-| Y2 bina belirsizliği, risk-kapsam (AURC), analist bütçesi | `hasar.analysis.uncertainty`, `runner` | `results/analiz/y2_butce.json`, `y2_risk_kapsam.json` | ⏳ |
-| Y1 referans anlaşmazlığı (BRIGHT, HOT/OSM, ARIA DPM) | `hasar.analysis.agreement` | `results/analiz/y1_*.json` | ⏳ dış katmanlar indirilecek |
-| Y3 transdüktif SAR (ayrı tablo, kural 1'in ikinci istisnası) | `hasar.analysis.transductive` | `[ZS-EVENT mIoU, transduktif-y3]` | ⏳ yeniden çıkarım gerekir |
-| SAR hata galerisi, Capella/Umbra kırılımı | `hasar.analysis.gallery` | `results/analiz/galeri/` | ⏳ |
+### Y2 · Bina belirsizliği ve inceleme bütçesi ✅ Alt küme
+
+[Önbellekteki](../results/analiz/y2_butce.json) 607 karenin 542 tanesi
+[kilitli 1.001 karelik listede](../results/arastirma/turkiye_bina_kareleri.json).
+Bu kesişimde 61.132 bina değerlendirildi. Önbelleğin hangi parçalarının indirildiği kapsamı
+belirledi. Sonuçlar tüm Türkiye test kümesine genellenemez.
+
+Flip-TTA olasılıklarının entropisini her bina içinde ortaladık. En az belirsiz binalardan
+başlayan [risk-kapsam eğrisinde](../results/analiz/y2_risk_kapsam.json) AURC **0,1595**,
+tam kapsamda bina sınıflandırma hatası %21,66 oldu.
+
+Tablo, incelemeye ayrılan binaların sınıfını analistin hatasız düzelttiği varsayımıyla
+hesaplanan `[ZS-EVENT bina-makro-F1, analist-butce]` [sonuçlarını](../results/analiz/y2_butce.json) gösterir.
+
+| İncelenen pay | Belirsizlik | Hasar olasılığı | Rastgele |
+|---|---:|---:|---:|
+| %5 | 35,56 | 37,06 | 35,20 |
+| %10 | 41,31 | 43,45 | 39,82 |
+| %20 | 50,79 | 55,47 | 48,25 |
+
+Her bütçede hasar olasılığına göre sıralama en yüksek makro F1’i verdi.
+Belirsizlik sıralaması da rastgele incelemenin üzerinde kaldı. Bu farklar için güven aralığı hesaplanmadı.
+
+### SAR hata galerisi ✅ Alt küme
+
+[Üst veri taramasında](../results/analiz/galeri/sar_ustveri.json) 1.114 GeoTIFF’in hiçbirinde
+Capella veya Umbra adı bulunmadı. 7 farklı piksel ölçeği sensör kimliğini doğrulamıyor.
+Bu nedenle [kırılım](../results/analiz/galeri/kirilim.json) en yakın şehir kümesine göre yapıldı.
+Puan, şehirdeki karelerin matrislerini topladıktan sonra sağlam, hasarlı ve yıkık sınıflarının
+piksel IoU değerlerinin ortalamasıdır.
+
+| Şehir kümesi | Kare | [ZS-EVENT mIoU, bina-siniflari-alt-kume] |
+|---|---:|---:|
+| Antakya | 66 | 18,98 |
+| İslahiye | 65 | 22,95 |
+| Osmaniye | 86 | 23,05 |
+| Kahramanmaraş | 76 | 23,59 |
+| Gaziantep | 82 | 23,99 |
+| Adıyaman | 78 | 24,00 |
+| Malatya | 89 | 26,73 |
+
+[En düşük puanlı 12 karenin](../results/analiz/galeri/index.json) 7 tanesinde hasarlı veya yıkık
+piksel etiketi yok. [Kare gözlemlerine](../results/analiz/galeri/gozlemler.json) göre Kahramanmaraş
+510 karesinde SAR piksellerinin %81,61 kadarı sıfır.
+Antakya 1053 karesinde ise 489.339 hasarlı veya yıkık pikselin
+415.427 tanesi sağlam sınıfına atandı. Bu örnekler, düşük puanın farklı
+hata türlerini bir araya getirdiğini gösteriyor. Tek başına görüntüden radar gölgesi veya
+geometrik çakışma kaynaklı hata tanısı konamaz. Lisans nedeniyle PNG panelleri yerelde tutulur.
+
+### Y3 · Transdüktif SAR ✅ Tam test kümesi
+
+Türkiye’nin etiketsiz SAR dağılımını yalnız eğitim bölmesindeki SAR ortalaması ve
+standart sapmasına eşleyen önceki tek geçişin 1.114 kare matrisi doğrulandı.
+Yeni çıkarım yapılmadı. Bu deney başlık sonucuna katılmadı.
+
+| Ölçüm | Puan | %95 güven aralığı |
+|---|---:|---:|
+| [Ana](../results/ana/turkiye.json) [ZS-EVENT mIoU] | 40,4363 | 39,54 – 41,41 |
+| [Y3](../results/analiz/y3_transduktif.json) [ZS-EVENT mIoU, transduktif-y3] | 40,4408 | 39,51 – 41,43 |
+| [Y3 − ana](../results/analiz/y3_vs_ana.json) [ZS-EVENT mIoU, transduktif-y3-eslestirilmis-fark] | +0,0044 | -0,0576 – 0,0713 |
+
+Şehir katmanlı 10.000 tekrarlı eşleştirilmiş blok bootstrap aralığı sıfırı
+içeriyor. Protokol §9 kararı **eşit**. SAR dağılımını eşlemenin ölçülebilir bir kazanımı görülmedi.
+
+**Y1** isteğe bağlıdır. HOT/OSM ve ARIA DPM karşılaştırması Seçenek A kapsamında yürütülmedi.
 
 ## Faz 8: Varyant
 

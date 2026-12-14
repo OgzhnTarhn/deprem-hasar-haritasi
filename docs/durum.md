@@ -12,9 +12,9 @@ Her faz sonunda güncellenir: ne bitti, ne ölçüldü, sıradaki faz ne.
 | 4. Model, eğitim motoru, ön kontrol | Kod bitti (7 Kasım 2026); Colab adımları kullanıcıda | `models/changemamba.py`, `train/` (kayıp, zamanlayıcı, EMA, kayıt, döngü), `preflight/gates.py` (11 kapı), `hasar agirlik/egit/on-kontrol`, protokol 1.0; kapılar 1–4, 6, 7, 10, 11 yerel GPU'da geçti |
 | 5. Ana eğitim | Bitti (22 Kasım 2026) | Hazır DamageFormer kontrol fine-tune'u, `configs/ana.yaml`; 4000 adım, kapı 8 projeksiyonu 3,69 CU |
 | 6. Türkiye final | Bitti (22 Kasım 2026); ana ve varyant birer kez | Sonuçlar `results/ana/`, `results/varyant/`, `results/kiyas/`. Kod: `eval/rows.py`, `eval/calibration.py`, `eval/final.py`, `eval/final_run.py`, `hasar sicaklik/final` |
-| 7. Analizler | Kod bitti (8 Kasım 2026); ölçüm `final` sonrası | `analysis/` (uncertainty Y2, agreement Y1, transductive Y3, gallery, runner); `docs/bulgular.md`. Y1 dış katmanları ve Y3 yeniden çıkarımı kullanıcıda |
+| 7. Analizler | Seçenek A mevcut veriyle tamamlandı (14 Aralık 2026) | [Y2 ve galeri](../results/analiz/y2_butce.json) önbellekle eşleşen 542 kareyi kapsıyor. [Y3 kıyası](../results/analiz/y3_vs_ana.json) tam test kümesinde eşit çıktı. Y1 kapsam dışında. |
 | 8. Varyant | Bitti (22 Kasım 2026) | `guard.require_final_access` (iki kilit), `eval/compare.py` (eşleştirilmiş kıyas, topluluk); A4 seçildi (KN1, 21 Kasım 2026); aynı defterde ana sonrası çalışır |
-| 9. Demo ve ürünleştirme | Kod bitti (8 Kasım 2026); demo `final` sonrası | `hasar readme` (README tablosu üretildi), `hasar demo` (Leaflet, önbellekten), `hasar ornekler`, `export.py` + `scripts/disa_aktar.py` (yedek model torch-export ve ONNX'e aktarılıyor, `results/arastirma/disa_aktarim_*.json`) |
+| 9. Demo ve ürünleştirme | Svelte ve MapLibre web haritası hazır | [Keşif ekranı](../web/src/Explore.svelte) gerçek veri modunda few-shot B modelinin test tahminlerini gösteriyor. Hasar sıralaması, katman saydamlığı ve sınıf dağılımı mevcut. Örnek veri modu ve eski Leaflet demosu ayrı. |
 | 10. Few-shot ek deneyi | Tamamlandı (13 Aralık 2026) | İki eğitim, kilitli Türkiye testi, eşleştirilmiş kıyaslar ve [sonuç raporu](bulgular.md#türkiye-few-shot-sonuçları) hazır. |
 
 ## Sonuçlar (22 Kasım 2026)
@@ -47,7 +47,11 @@ Yorum:
   Eşleştirilmiş kıyas yapılamadığı için yalnız bağlamdır.
 - 13 olay doğrulaması üç modelde de ~74,5; dağılım içi ölçüm farkı göstermiyor, Türkiye'deki farkı öngörmedi.
 
-Faz 7 için isteğe bağlı analizlerin durumu [bulgularda](bulgular.md) yer alıyor.
+## Faz 7 · Seçenek A (14 Aralık 2026)
+
+[Bulgular](bulgular.md#faz-7-analizler-türkiye-önbelleğinden) ve [uygulama kaydı](faz7-uygulama-plani.md)
+güncellendi. Y2'nin kilitli listenin tamamına genişletilmesi eksik önbelleklerin bulunmasına bağlı.
+Y3 için önceki geçişin matrisleri kullanıldı. Eğitim veya yeni model çıkarımı yapılmadı.
 
 ## Few-shot ek deneyi (13 Aralık 2026)
 

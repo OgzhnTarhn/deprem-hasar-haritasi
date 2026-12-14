@@ -118,6 +118,15 @@ Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyi
 <!-- fewshot:bitir -->
 
 <!-- analiz:basla -->
+### Faz 7 analizleri (başlık sonucundan ayrı)
+
+Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyin.
+
+| Model | Bölme | Metrik | Değer | Kaynak |
+| --- | --- | --- | --- | --- |
+| bright_damageformer (542 kare) | zero_shot/test | [ZS-EVENT bina-makro-F1, analist-butce] | AURC 0,1595<br>belirsizlik %5 → 35,56 · %10 → 41,31 · %20 → 50,79<br>hasar-olasiligi %5 → 37,06 · %10 → 43,45 · %20 → 55,47<br>rastgele %5 → 35,20 · %10 → 39,82 · %20 → 48,25 | `analiz/y2_butce.json` |
+| bright_damageformer | zero_shot/test | [ZS-EVENT mIoU, transduktif-y3] | 40,44 [39,51; 41,43] | `analiz/y3_transduktif.json` |
+| Y3 − ana | zero_shot/test | [ZS-EVENT mIoU, transduktif-y3-eslestirilmis-fark] | 0,00 [-0,06; 0,07] | `analiz/y3_vs_ana.json` |
 <!-- analiz:bitir -->
 
 ## Hızlı başlangıç
