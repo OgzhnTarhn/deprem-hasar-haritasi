@@ -1,9 +1,23 @@
 # Deprem Hasar Haritası
 
-Afet öncesi optik ve afet sonrası SAR uydu görüntülerinden bina hasarını piksel düzeyinde haritalayan model.
-[BRIGHT](https://github.com/ChenHongruixuan/BRIGHT) veri setinin 13 olayıyla eğitilir; 6 Şubat 2023 Türkiye
-depreminde, eğitimde hiç görülmeden, **bir kez** test edilir. Referans: hazır DamageFormer 37,20 `[ZS-EVENT mIoU, repro]`;
-ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
+Deprem öncesi optik görüntü ile deprem sonrası radarı (SAR) birlikte kullanan DamageFormer,
+bina hasarını piksel düzeyinde tahmin ediyor. Etkileşimli haritada tahminleri referans etiketlerle
+karşılaştırabilir, yanlış alarmları ve kaçırılan yıkımları inceleyebilirsiniz.
+
+[Yerelde çalıştır](#hızlı-başlangıç) · [Sonuçlar](#sonuçlar) · [Model kartı](docs/model-karti.md) ·
+[Mimari](docs/proje-haritasi.md#bugünkü-veri-akışı) · [English summary](docs/portfoy.md#english-summary)
+
+![Temsili mahallede optik görüntü ile radar ve tahmin katmanını karşılaştıran sürgü](docs/gorseller/ornek-giris.png)
+
+*Ekran görüntüleri sentetik örnek modundan alınmıştır. Gerçek bir adresin hasar durumunu göstermez.*
+
+| Araştırma sorusu | Verinin kullanımı | Sonuç |
+|---|---|---|
+| Model yeni bir afete genelleniyor mu? | Zero-shot deneyinde Türkiye eğitim ve model seçimi dışında tutuldu. | [Ana ve varyant](#sonuçlar) |
+| Aynı afetin başka bölgelerinden etiket alırsak ne değişir? | Few-shot A ve B ayrı uyarlama ve test bölgeleri kullandı. Gerçek veri haritası B'yi gösterir. | [Türkiye'ye uyarlama](#türkiyeye-uyarlama) |
+| İnceleme sırası ve radar ölçeği sonucu nasıl etkiliyor? | Y2 bir alt kümeyi, Y3 etiketsiz SAR istatistiklerini kullanır. | [Analizler](docs/bulgular.md#faz-7-analizler-türkiye-önbelleğinden) |
+
+> **Kullanım sınırı** · Bu bir araştırma aracıdır. Tahminler bina güvenliği, tahliye, yıkım veya sigorta kararları için kullanılamaz.
 
 ## Kısaca sonuç
 
@@ -16,7 +30,7 @@ ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
   binalardan gelmişti. [Ek deneyde](docs/bulgular.md#türkiye-few-shot-sonuçları) hasar hatalarına daha yüksek
   ağırlık veren B, düz kayıpla eğitilen A'yı geçti. Hasarlı sınıfı iki modelde de zayıf kaldı.
 
-## Bu projede neyi iyi yaptık
+## Deney tasarımı
 
 - **Sızıntısız test.** Türkiye'ye erişim kodda kilitli: veri katmanı bir erişim belirteci olmadan Türkiye karesi
   okumaz, belirteç yalnız git etiketli (`protokol-kilidi`, `varyant-kilidi`) temiz bir commit'te verilir. Her model
@@ -25,12 +39,12 @@ ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
   [docs/protokol.md](docs/protokol.md)'de yazıldı ve kilitlendi.
 - **Önce yeniden üretim.** Hazır BRIGHT checkpoint'lerinin yayımlanan değerlerini kendi değerlendirme hattımızla
   tolerans içinde tutturduk; hat doğru olmadan model eğitilmedi. Bu sırada "zero-shot" diye yayımlanan DeepLabV3+
-  ağırlığının Türkiye'yi görmüş olduğunu yakaladık ve dışarıda bıraktık.
+  ağırlığının Türkiye'yi görmüş olabileceğini saptadık ve ağırlığı kıyas dışında bıraktık.
 - **Kontrollü deney.** Ana ve varyant aynı checkpoint'ten, aynı tohum ve örnek sırasıyla eğitildi; tek fark SAR
   artırımı. Fark bu yüzden fikrin kendisine aittir.
 - **Dürüst istatistik.** Bütün farklar şehir bloklarına göre eşleştirilmiş bootstrap ile, %95 aralıklarıyla verilir;
   her sayının yanında metrik türü yazar ve README'deki her sayı `results/` dosyasından üretilir.
-- **GPU yakmadan önce sigorta.** On bir ön kontrol kapısı (bellek, hız, maliyet projeksiyonu, devam testi) Colab
+- **Ön kontroller.** On bir ön kontrol kapısı (bellek, hız, maliyet projeksiyonu, devam testi) Colab
   eğitiminden önce çalışır; defter kopmalara dayanıklıdır, yarıda kalan iş kaldığı yerden sürer.
 - **Mühendislik düzeni.** Mantık `src/hasar/` paketinde, defter ince; yapılandırma hash'i koşu kimliğinin parçası;
   veri gerektirmeyen kısa testler CI'da CPU'da koşar.
@@ -131,12 +145,49 @@ Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyi
 
 ## Hızlı başlangıç
 
+### Örnek harita
+
+Temiz bir depo kopyasında Node.js 22 ve npm yeterli. Proje kökünden çalıştırın.
+
 ```bash
-uv sync                      # paket ve geliştirme araçları (torch sabitlenmez)
-uv run pytest -q             # veri gerektirmeyen testler
-uv run hasar indir --root data/bright --cache data/cache   # BRIGHT'ı Hugging Face'ten indir
-uv run hasar veri-ozet --root data/bright                  # bölme özeti -> results/veri/bolme.json
+cd web
+npm ci
+npm run dev
 ```
+
+Terminalde gösterilen yerel adresi açın. **Haritayı keşfet** ile bir şehir seçin.
+`/` tuşuna basıp kare numarası yazın. Enter ile açın ve **Tahmin ve etiketi karşılaştır**
+düğmesini deneyin. Örnekler yerelde üretilir. Alt harita internet bağlantısı kullanır.
+
+![Örnek haritada şehir filtresi, hasar katmanı, maske saydamlığı ve kare ayrıntıları](docs/gorseller/ornek-kare.png)
+
+[Arayüz ve klavye rehberi](docs/ui-yol-haritasi.md) · Alt harita [OpenFreeMap](https://openfreemap.org/),
+[OpenMapTiles](https://openmaptiles.org/) ve [© OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright).
+
+### Python testleri
+
+Proje kökünde [uv](https://docs.astral.sh/uv/) ile CI'daki CPU ortamını kurun.
+Aşağıdaki adımlar BRIGHT verisini indirmez. Mevcut GPU ortamınızı korumak için temiz bir kopya kullanın.
+
+```bash
+uv sync --locked
+uv pip install --torch-backend cpu --extra train -r pyproject.toml
+uv run --no-sync pytest -q
+uv run --no-sync hasar readme --check
+```
+
+Ham veriyle çalışacaklar için [veri ve lisans notları](docs/veri-lisans.md) ile
+[deney protokolü](docs/protokol.md) geçerlidir.
+
+<details>
+<summary>İsteğe bağlı veri indirme ve bölme özeti</summary>
+
+```bash
+uv run hasar indir --root data/bright --cache data/cache
+uv run hasar veri-ozet --root data/bright
+```
+
+</details>
 
 Eğitim Colab'da, ince defterlerle yapılır; adımlar [docs/colab.md](docs/colab.md)'de.
 
@@ -169,15 +220,19 @@ paketi ayrıca taşıyın veya `VITE_DATA_URL` ile paketin bulunduğu dizini gö
 
 ## Değişmez kurallar (özet)
 
-1. Türkiye'nin ne görüntüsü ne etiketi eğitimde, doğrulamada, seçimde veya ayarda kullanılır; zero-shot için Türkiye'ye
-   tek yol kilitli, temiz bir commit'teki `final` adımıdır. Tek istisna few-shot ek deneyi: yalnız kilitli uyarlama
-   kareleri eğitime girer, test kareleri model başına bir kez değerlendirilir.
+1. Zero-shot deneyinde Türkiye eğitim, doğrulama, seçim ve ayar dışında tutulur.
+   Kilitli final, hazır modellerin yeniden üretimi, etiketsiz Y3 analizi ve few-shot deneyi
+   [protokolde](docs/protokol.md) ayrı tanımlanır. Few-shot eğitimine yalnız uyarlama kareleri girer.
 2. Türkiye'yi görmüş ağırlık (`*_standard_ML_split.pth`, MaRS) başlangıç olamaz.
 3. İki zero-shot eğitimi (kontrol ve SAR varyantı) ve iki few-shot kolu; her biri bir kez.
 4. Her sayının yanında metrik türü yazılır; sayılar dosyadan gelir; olumsuz sonuç da yazılır.
 
 ## Lisans ve atıf
 
-Kod Apache-2.0 lisanslı üçüncü taraf kod içerir (`third_party/`). Veri ve ağırlıkların lisansları:
-[docs/veri-lisans.md](docs/veri-lisans.md). Model çıktıları ve demo görselleri BRIGHT'tan (CC BY-SA 4.0) ve Maxar
-Open Data'dan (CC BY-NC 4.0) türediği için bu şartlara tabidir.
+[Kod lisansı](LICENSE) Apache-2.0. [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT) ve
+[ChangeMamba](https://github.com/ChenHongruixuan/ChangeMamba) kaynakları `third_party/` altında tutulur.
+[Veri kartı](https://huggingface.co/datasets/Kullervo/BRIGHT) CC BY-SA 4.0 belirtir.
+Eğitimde Hugging Face kopyası kullanıldı. BRIGHT ekibi Ukrayna, Myanmar ve Meksika optiklerini
+yeniden dağıtamadığını belirtiyor. Maxar Open Data için ticari olmayan kullanım şartı ayrıca
+dikkate alınmalıdır. Gerçek görüntüler ve ağırlıklar depoya dahil edilmez.
+[Kaynaklar ve dağıtım sınırları](docs/veri-lisans.md).
