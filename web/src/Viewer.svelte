@@ -6,6 +6,8 @@
   import LayerPicker from './LayerPicker.svelte'
   import Legend from './Legend.svelte'
   import Compare from './Compare.svelte'
+  import Opacity from './Opacity.svelte'
+  import { Mask } from './mask.svelte'
   let {
     tile,
     data,
@@ -14,6 +16,8 @@
     onMove,
     position,
     total,
+    mask = new Mask(),
+    comparison = $bindable(false),
   }: {
     tile: Tile
     data: Bundle
@@ -22,6 +26,8 @@
     onMove?: (delta: number) => void
     position?: number
     total?: number
+    mask?: Mask
+    comparison?: boolean
   } = $props()
   let dialog: HTMLDialogElement
   onMount(() => {
@@ -38,7 +44,7 @@
   }}
   aria-label="Tam ekran karşılaştırma"
 >
-  <div class="between">
+  <div class="between viewer-head">
     <strong>{tile.properties.sehir} · Kare {shortId(tile)} {data.ornek ? '· Örnek' : ''}</strong>
     <div class="inline">
       {#if onMove && position != null && position >= 0 && (total ?? 0) > 1}
@@ -55,35 +61,81 @@
       >
     </div>
   </div>
-  <div class="between"><LayerPicker bind:layer all /><Legend {data} {layer} /></div>
-  {#if layer === 'once' || layer === 'sonra'}
+  <LayerPicker bind:layer all allowComparison bind:comparison />
+  <div class="viewer-tools">
+    <Legend {data} layer={comparison ? 'tahmin' : layer} />
+    {#if comparison || layer === 'tahmin' || layer === 'etiket'}
+      <div class="mask-tools"><Opacity {mask} /></div>
+    {/if}
+  </div>
+  {#if !comparison && (layer === 'once' || layer === 'sonra')}
     <div class="single">
       <img src={image(tile, layer)} alt={tile.properties.sehir + ' · ' + layers[layer]} />
       <span class="tag">{layers[layer]}</span>
     </div>
   {:else}
-    <Compare {tile} {layer} full />
+    {#key tile.properties.ad}
+      <Compare {tile} {layer} full compareLabels={comparison} maskOpacity={mask.opacity} />
+    {/key}
   {/if}
 </dialog>
 
 <style>
   dialog {
-    width: min(96vw, 110dvh);
+    width: min(96vw, max(51rem, 110dvh));
     padding-block: var(--s2);
     overflow: auto;
   }
-  .between {
+  .viewer-head {
     margin-block-end: var(--s2);
+    flex-wrap: nowrap;
+  }
+  .viewer-head .inline {
+    flex-wrap: nowrap;
+    gap: var(--s1);
+    white-space: nowrap;
+  }
+  .viewer-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: var(--hit);
+    margin-block: var(--s2);
+  }
+  .mask-tools {
+    width: min(100%, 23rem);
+  }
+  @media (max-width: 620px) {
+    dialog {
+      padding-inline: var(--s3);
+    }
+    .viewer-head strong {
+      font-size: var(--sm);
+      overflow-wrap: anywhere;
+    }
+    .viewer-tools {
+      justify-content: center;
+    }
+    .viewer-head .meta {
+      display: none;
+    }
   }
   .single,
   dialog :global(.compare.full) {
-    width: min(100%, max(16rem, 96dvh - 11rem));
+    width: min(100%, max(16rem, 96dvh - 12rem));
     margin: auto;
     border-radius: var(--radius);
   }
   .single {
     position: relative;
     overflow: hidden;
+  }
+  @media (max-width: 899px) {
+    .single,
+    dialog :global(.compare.full) {
+      width: min(100%, max(16rem, 96dvh - 16rem));
+    }
   }
   .single img {
     width: 100%;

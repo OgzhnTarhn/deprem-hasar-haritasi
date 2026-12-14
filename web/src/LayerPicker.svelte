@@ -5,15 +5,23 @@
     layer = $bindable(),
     all = false,
     subset,
-  }: { layer: Layer; all?: boolean; subset?: Layer[] } = $props()
+    comparison = $bindable(false),
+    allowComparison = false,
+  }: { layer: Layer; all?: boolean; subset?: Layer[]; comparison?: boolean; allowComparison?: boolean } = $props()
   const list = Object.keys(layers) as Layer[]
   let visible = $derived(subset ?? list.slice(0, all ? list.length : 2))
 </script>
 
-<div class="segment" class:all role="group" aria-label="Görüntü katmanı">
+<div class="segment" class:all class:extended={allowComparison} role="group" aria-label="Görüntü katmanı">
   {#each visible as key}
-    <button aria-pressed={layer === key} onclick={() => (layer = key)}>{layers[key]}</button>
+    <button aria-pressed={!comparison && layer === key} onclick={() => {
+      comparison = false
+      layer = key
+    }}>{layers[key]}</button>
   {/each}
+  {#if allowComparison}
+    <button aria-pressed={comparison} onclick={() => (comparison = true)}>Tahmin ↔ Etiket</button>
+  {/if}
 </div>
 
 <style>
@@ -32,12 +40,12 @@
     padding: 4px;
     overflow-wrap: anywhere;
   }
-  .all button:nth-child(n+4) {
+  .all:not(.extended) button:nth-child(n+4) {
     grid-column: span 3;
   }
-  @media (min-width: 720px) {
+  @media (min-width: 900px) {
     :global(dialog) .all {
-      display: flex;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
     }
   }
 </style>

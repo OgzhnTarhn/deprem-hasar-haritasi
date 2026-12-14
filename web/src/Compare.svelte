@@ -10,6 +10,7 @@
     expand,
     full = false,
     maskOpacity = 0.72,
+    compareLabels = false,
   }: {
     tile: Tile
     layer?: Layer
@@ -17,29 +18,38 @@
     expand?: () => void
     full?: boolean
     maskOpacity?: number
+    compareLabels?: boolean
   } = $props()
   let split = $state(51)
   let playing = $state(false)
   let hover = $state(false)
-  let failed = $state(false)
+  let failedSource = $state('')
   let retry = $state(0)
   const name = $derived(tile.properties.sehir + ' · Kare ' + shortId(tile))
-  const comparison = $derived(layer === 'once' || layer === 'sonra' ? 'sonra' : layer)
+  const comparison = $derived(compareLabels ? 'etiket' : layer === 'once' || layer === 'sonra' ? 'sonra' : layer)
   const mask = $derived(comparison === 'tahmin' || comparison === 'etiket')
+  const source = $derived(tile.properties.ad + (compareLabels ? 'compare' : comparison))
   const caption = $derived(
     mask ? 'SAR + ' + layers[comparison] : comparison === 'sonra' ? 'SAR' : 'Belirsizlik',
   )
+  let inView = $state(false)
+  let container: HTMLDivElement
   onMount(() => {
+    const observer = new IntersectionObserver(([entry]) => (inView = entry.isIntersecting))
+    observer.observe(container)
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     const stop = () => {
       if (reduce.matches) playing = false
     }
     playing = hero && !reduce.matches
     reduce.addEventListener('change', stop)
-    return () => reduce.removeEventListener('change', stop)
+    return () => {
+      observer.disconnect()
+      reduce.removeEventListener('change', stop)
+    }
   })
   $effect(() => {
-    if (!playing || hover) return
+    if (!playing || hover || !inView) return
     let previous = performance.now(),
       frame = 0,
       phase = Math.asin(Math.min(1, Math.max(-1, (untrack(() => split) - 51) / 15)))
@@ -54,20 +64,24 @@
   })
 </script>
 
-<div class="compare" class:hero class:full style:--split={split + '%'}>
-  {#key retry}
+<div class="compare" bind:this={container} class:hero class:full style:--split={split + '%'}>
+  {#key source + retry}
     <img
-      alt={name + ' · Deprem öncesi optik görüntü'}
-      src={image(tile, 'once')}
+      alt={name + (compareLabels ? ' · SAR' : ' · Deprem öncesi optik görüntü')}
+      src={image(tile, compareLabels ? 'sonra' : 'once')}
       loading={hero || full ? 'eager' : 'lazy'}
-      onerror={() => (failed = true)}
+      onerror={() => (failedSource = source)}
     />
+    {#if compareLabels}
+      <img class="mask" style:opacity={maskOpacity} alt={name + ' · Tahmin'}
+        src={image(tile, 'tahmin')} onerror={() => (failedSource = source)} />
+    {/if}
     <div class="after">
       <img
         alt={name + ' · Deprem sonrası radar görüntüsü'}
         src={image(tile, 'sonra')}
         loading={hero || full ? 'eager' : 'lazy'}
-        onerror={() => (failed = true)}
+        onerror={() => (failedSource = source)}
       />
       {#if comparison !== 'sonra'}
         <img
@@ -75,14 +89,19 @@
           style:opacity={mask ? maskOpacity : undefined}
           alt={name + ' · ' + layers[comparison]}
           src={image(tile, comparison)}
-          onerror={() => (failed = true)}
+          loading={hero || full ? 'eager' : 'lazy'}
+          onerror={() => (failedSource = source)}
         />
       {/if}
     </div>
   {/key}
   <div class="tags" aria-hidden="true">
-    <span>Önce <b>· Optik</b></span>
-    <span><b>Sonra · </b>{caption}</span>
+    {#if compareLabels}
+      <span>Tahmin</span><span>Gerçek etiket</span>
+    {:else}
+      <span>Önce <b>· Optik</b></span>
+      <span><b>Sonra · </b>{caption}</span>
+    {/if}
   </div>
   <div class="divider"><span><Icon name="slider" size={26} /></span></div>
   <input
@@ -91,8 +110,8 @@
     max="100"
     step="1"
     value={Math.round(split)}
-    aria-label={name + ' için önce ve sonrayı karşılaştır'}
-    aria-valuetext={'Öncesi yüzde ' + Math.round(split)}
+    aria-label={name + (compareLabels ? ' için tahmin ve etiketi karşılaştır' : ' için önce ve sonrayı karşılaştır')}
+    aria-valuetext={(compareLabels ? 'Tahmin yüzde ' : 'Öncesi yüzde ') + Math.round(split)}
     onpointerenter={() => (hover = true)}
     onpointerleave={() => (hover = false)}
     onpointerdown={() => (playing = false)}
@@ -116,13 +135,13 @@
       ><Icon name="expand" /></button
     >
   {/if}
-  {#if failed}
+  {#if failedSource === source}
     <div role="alert" class="failure">
       Görüntü yüklenemedi.
       <button
         class="action"
         onclick={() => {
-          failed = false
+          failedSource = ''
           retry++
         }}>Yeniden dene</button
       >

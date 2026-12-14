@@ -26,6 +26,8 @@
   import LayerPicker from './LayerPicker.svelte'
   import Score from './Score.svelte'
   import Viewer from './Viewer.svelte'
+  import Opacity from './Opacity.svelte'
+  import { Mask } from './mask.svelte'
   import './styles/explore.css'
   let { data, hash }: { data: Bundle; hash: string } = $props()
   let chosen = $derived(selection(data, hash))
@@ -41,12 +43,13 @@
     mobile = $state(false)
   let limit = $state(12)
   let order = $state<SortOrder>('damage')
-  let maskOpacity = $state(0.72)
+  const mask = new Mask()
+  let maskOpacity = $derived(mask.opacity)
+  let comparison = $state(false)
   let theme = $state<Theme>(getTheme())
   let notice = $state('')
-  let visible = $derived.by(() =>
-    sortTiles(filterTiles(data.tiles, city, query, low, high, damage), order),
-  )
+  let filtered = $derived(filterTiles(data.tiles, city, query, low, high, damage))
+  let visible = $derived(sortTiles(filtered, order))
   let hasFilters = $derived(
     Boolean(query || low > 0 || high < 100 || damage || order !== 'damage'),
   )
@@ -90,14 +93,17 @@
     }
     if (!open && hadTile) {
       full = false
-      void tick().then(() => {
-        ;(mobile
-          ? toggle
-          : prior?.isConnected
-            ? prior
-            : document.querySelector<HTMLElement>('.cities-nav a')
-        )?.focus()
-      })
+      comparison = false
+      if (!document.activeElement?.closest('.settings')) {
+        void tick().then(() => {
+          const target = mobile
+            ? toggle
+            : prior?.isConnected
+              ? prior
+              : document.querySelector<HTMLElement>('.cities-nav a[aria-current]')
+          target?.focus({ preventScroll: true })
+        })
+      }
     }
     hadTile = open
   })
@@ -123,6 +129,17 @@
     panel = show
     void tick().then(() => (show ? panelHeader : toggle)?.focus())
   }
+  async function focusSearch() {
+    if (mobile && tile) return
+    if (mobile) panel = true
+    await tick()
+    document.getElementById('search')?.focus()
+  }
+  function openComparison() {
+    if (!mask.opacity) mask.toggle()
+    comparison = true
+    full = true
+  }
   function key(e: KeyboardEvent) {
     if (e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return
     if (e.key === 'Escape') {
@@ -131,7 +148,14 @@
       else if (tile) location.hash = route(city)
       return
     }
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
+    if (e.target instanceof HTMLSelectElement || e.isComposing) return
+    if (e.target instanceof HTMLInputElement && (e.target.type !== 'range' || e.key.toLowerCase() !== 'm')) return
+    if (e.key === '/' && !full) {
+      e.preventDefault()
+      void focusSearch()
+      return
+    }
+    if (['t', 'e', 'b', 'o', 's'].includes(e.key.toLowerCase())) comparison = false
     switch (e.key.toLocaleLowerCase('tr-TR')) {
       case 'arrowleft':
         move(-1)
@@ -155,10 +179,13 @@
         layer = 'sonra'
         break
       case 'm':
-        maskOpacity = maskOpacity > 0 ? 0 : 0.72
+        if (layer === 'tahmin' || layer === 'etiket' || (full && comparison)) mask.toggle()
         break
       case 'f':
-        if (tile) full = !full
+        if (tile) {
+          comparison = false
+          full = !full
+        }
         break
     }
   }
@@ -185,8 +212,7 @@
   class="skip"
   onclick={(e) => {
     e.preventDefault()
-    if (mobile) setPanel(true)
-    else document.getElementById('search')?.focus()
+    void focusSearch()
   }}>Kare aramaya atla</a
 >
 <main class="explore" tabindex="-1">
@@ -225,7 +251,7 @@
   </header>
   <div class="canvas-area" class:selected={!!tile}>
     <div class="base-map" inert={mobile && (panel || !!tile)}>
-      <MapView {data} {city} {layer} tiles={visible} selected={tile} {maskOpacity} />
+      <MapView {data} {city} {layer} tiles={filtered} selected={tile} {maskOpacity} />
     </div>
     {#if mobile && !tile && !panel}
       <button class="action open-filters" bind:this={toggle} onclick={() => setPanel(true)}>
@@ -264,28 +290,7 @@
           <h3>Katmanlar</h3>
           <LayerPicker bind:layer all />
           {#if layer === 'tahmin' || layer === 'etiket'}
-            <div class="opacity-control">
-              <div class="between">
-                <label for="mask-opacity">{copy.opacity} · %{Math.round(maskOpacity * 100)}</label>
-                <button
-                  class="icon"
-                  aria-label={maskOpacity > 0 ? 'Maskeyi gizle' : 'Maskeyi göster'}
-                  aria-pressed={maskOpacity === 0}
-                  title={maskOpacity > 0 ? 'Maskeyi gizle (M)' : 'Maskeyi göster (M)'}
-                  onclick={() => (maskOpacity = maskOpacity > 0 ? 0 : 0.72)}
-                >
-                  <Icon name={maskOpacity > 0 ? 'eye' : 'eyeOff'} size={17} />
-                </button>
-              </div>
-              <input
-                id="mask-opacity"
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                bind:value={maskOpacity}
-              />
-            </div>
+            <Opacity {mask} />
           {/if}
           {#if !tile}
             <Legend {data} {layer} />
@@ -302,9 +307,15 @@
           <input
             id="search"
             type="search"
-            placeholder="Kare no veya şehir"
+            placeholder="Şehir veya kare no"
             bind:value={query}
             oninput={filterChanged}
+            onkeydown={(event) => {
+              if (event.key === 'Enter' && !event.isComposing && visible.length) {
+                const first = visible[0]
+                location.hash = route(first.properties.sehir, first)
+              }
+            }}
           />
           <details
             ontoggle={(e) => {
@@ -380,6 +391,8 @@
           <summary>Klavye ve kaynaklar</summary>
           <div class="stack">
             <ul class="shortcuts">
+              <li><kbd>/</kbd> <span>Kare ara</span></li>
+              <li><kbd>Enter</kbd> <span>İlk sonucu aç</span></li>
               <li><kbd>T</kbd> <span>Tahmin</span></li>
               <li><kbd>E</kbd> <span>Etiket</span></li>
               <li><kbd>B</kbd> <span>Belirsizlik</span></li>
@@ -440,19 +453,32 @@
         {#if mobile}
           <LayerPicker bind:layer all />
         {/if}
+        {#if mobile && (layer === 'tahmin' || layer === 'etiket')}
+          <Opacity {mask} />
+        {/if}
         <Legend {data} {layer} />
+        <button class="compare-labels" onclick={openComparison}>
+          <Icon name="slider" size={18} /> Tahmin ve etiketi karşılaştır
+        </button>
         <div class="stack subpanel">
           <h3>Hasarlı ve yıkık piksel oranı</h3>
-          <p class="between">Tahmin <strong>{percent(tile.properties.hasar_orani)}</strong></p>
-          <p class="between">
-            Gerçek etiket <strong>{percent(tile.properties.etiket_hasar_orani)}</strong>
-          </p>
+          {#each ['tahmin', 'etiket'] as key}
+            {@const ratio = key === 'tahmin' ? tile.properties.hasar_orani : tile.properties.etiket_hasar_orani}
+            <p class="ratio-row">
+              {key === 'tahmin' ? 'Tahmin' : 'Gerçek etiket'}
+              <span aria-hidden="true" class:reference={key === 'etiket'}>
+                {#if ratio !== null}<i style:width={ratio * 100 + '%'}></i>{/if}
+              </span>
+              <strong>{percent(ratio)}</strong>
+            </p>
+          {/each}
           <p class="between">
             Fark (Tahmin − Etiket)
             <strong>{tileDelta != null ? signed(tileDelta) + ' puan' : '—'}</strong>
           </p>
           {#if shares}
             <div class="pixel-breakdown">
+              <h3>Tahminin sınıf dağılımı</h3>
               <div
                 class="stacked-bar"
                 role="img"
@@ -493,7 +519,12 @@
     {data}
     {tile}
     bind:layer
-    close={() => (full = false)}
+    {mask}
+    bind:comparison
+    close={() => {
+      full = false
+      comparison = false
+    }}
     onMove={move}
     {position}
     total={options.length}

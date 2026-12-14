@@ -110,21 +110,39 @@
 .map-metrics > div {
   padding-block-end: var(--s3);
 }
-.opacity-control {
+.compare-labels {
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 600;
+  border-radius: var(--radius);
+  padding-inline: var(--s2);
+}
+.compare-labels:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.ratio-row {
   display: grid;
-  gap: var(--s1);
-}
-.opacity-control .between {
+  grid-template-columns: 6.1rem minmax(0, 1fr) 4.6rem;
   gap: var(--s2);
+  align-items: center;
 }
-.opacity-control label {
-  font-size: var(--xs);
-  color: var(--ink-2);
+.ratio-row strong {
+  text-align: end;
 }
-.opacity-control input[type='range'] {
-  width: 100%;
-  min-block-size: var(--hit);
-  margin: 0;
+.ratio-row span {
+  height: 0.45rem;
+  background: var(--wash);
+  overflow: hidden;
+  border-radius: var(--pill);
+}
+.ratio-row i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.ratio-row .reference i {
+  background: var(--ink-2);
 }
 .list-heading select {
   max-width: 75%;
