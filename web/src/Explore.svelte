@@ -256,7 +256,18 @@
   </header>
   <div class="canvas-area" class:selected={!!tile}>
     <div class="base-map" inert={mobile && (panel || !!tile)}>
-      <MapView {data} {city} {layer} tiles={filtered} selected={tile} {maskOpacity} />
+      <MapView
+        {data}
+        {city}
+        {layer}
+        tiles={filtered}
+        selected={tile}
+        {maskOpacity}
+        clearFilters={mobile && hasFilters ? () => {
+          reset()
+          toggle?.focus({ preventScroll: true })
+        } : undefined}
+      />
     </div>
     {#if mobile && !tile && !panel}
       <button class="action open-filters" bind:this={toggle} onclick={() => setPanel(true)}>

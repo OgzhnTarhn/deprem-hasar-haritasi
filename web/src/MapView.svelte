@@ -12,6 +12,7 @@
     layer = 'tahmin',
     compact = false,
     maskOpacity = 0.72,
+    clearFilters,
   }: {
     data: Bundle
     tiles: Tile[]
@@ -20,6 +21,7 @@
     layer?: Layer
     compact?: boolean
     maskOpacity?: number
+    clearFilters?: () => void
   } = $props()
   let host: HTMLDivElement
   let controller = $state.raw<MapController>()
@@ -122,7 +124,12 @@
       >
     </div>
     <div class="ramp">
-      {#if imagesVisible}
+      {#if !tiles.length && !selected}
+        <span role="status">Eşleşen kare bulunamadı.</span>
+        {#if clearFilters}
+          <button class="text-button" onclick={clearFilters}>Filtreleri temizle</button>
+        {/if}
+      {:else if imagesVisible}
         <Legend {data} {layer} />
       {:else}
         <span>{layer === 'etiket' ? 'Etiket' : 'Tahmin'} · Hasar oranı</span>

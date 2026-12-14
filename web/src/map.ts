@@ -88,7 +88,11 @@ export function createMap(
   }
   function fit(animate = true) {
     const selected = view.selected
-    const list = selected ? [selected] : view.tiles.length ? view.tiles : data.tiles
+    let list = selected ? [selected] : view.tiles
+    if (!list.length) {
+      list = view.city ? data.tiles.filter((t) => t.properties.sehir === view.city) : data.tiles
+      if (!list.length) return
+    }
     const width = host.clientWidth
     if (!width || !host.clientHeight) return
     if (map.getCanvas().clientWidth !== width) map.resize()
