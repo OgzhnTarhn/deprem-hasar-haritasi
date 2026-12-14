@@ -74,5 +74,5 @@ Aktarım sırasında her tahmini test matrisine karşı kontrol ettim. Model yü
 
 Proje kökünde `python scripts/sunum.py` çalıştırın ve `output/sunum.html` dosyasını açın.
 A ve B düğmeleri sınıf puanlarını değiştirir. Yazdırma görünümü tek sayfalık özettir.
-`output/harita-demo.mp4` varsa video dosyaya gömülür. Video yoksa temsili ekran görüntüsü kullanılır.
+[Depodaki demo videosu](../docs/gorseller/harita-demo.mp4) dosyaya gömülür. Video yoksa temsili ekran görüntüsü kullanılır.
 Sunum yereldir. Model çalıştırmaz ve dışarıya veri göndermez.

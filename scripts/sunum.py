@@ -32,7 +32,7 @@ def encoded(file: Path) -> str:
 def build() -> Path:
     output = ROOT / "output"
     output.mkdir(exist_ok=True)
-    movie = output / "harita-demo.mp4"
+    movie = ROOT / "docs/gorseller/harita-demo.mp4"
     poster = encoded(ROOT / "docs/gorseller/ornek-giris.png")
     video = ""
     if movie.is_file():
