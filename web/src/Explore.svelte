@@ -64,6 +64,7 @@
   let closeTile = $state<HTMLButtonElement>()
   let prior: HTMLElement | null = null
   let hadTile = false
+  let searchAfterClose = false
   let timer: ReturnType<typeof setTimeout>
   onMount(() => {
     const media = matchMedia('(max-width: 959px)')
@@ -94,7 +95,10 @@
     if (!open && hadTile) {
       full = false
       comparison = false
-      if (!document.activeElement?.closest('.settings')) {
+      if (searchAfterClose) {
+        searchAfterClose = false
+        void focusSearch()
+      } else if (!document.activeElement?.closest('.settings')) {
         void tick().then(() => {
           const target = mobile
             ? toggle
@@ -135,7 +139,11 @@
     void tick().then(() => (show ? panelHeader : toggle)?.focus())
   }
   async function focusSearch() {
-    if (mobile && tile) return
+    if (mobile && tile) {
+      searchAfterClose = true
+      location.hash = route(city)
+      return
+    }
     if (mobile) panel = true
     await tick()
     document.getElementById('search')?.focus()
