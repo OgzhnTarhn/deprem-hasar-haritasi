@@ -51,9 +51,15 @@ export function createMap(
     map.panBy(pan[event.key], { duration: reduced.matches ? 0 : 200 })
   }
   canvas.addEventListener('keydown', panByKey)
+  let lastWidth = host.clientWidth
   const resize = new ResizeObserver(() => {
+    const widthChanged = lastWidth !== host.clientWidth
+    lastWidth = host.clientWidth
     map.resize()
-    if (loaded && alive) layoutCities()
+    if (!loaded || !alive) return
+    // The drawer changes the canvas width after selection. Fit using the new viewport.
+    if (widthChanged && view.selected && lastWidth > 0) fit(false)
+    layoutCities()
   })
   resize.observe(host)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -81,6 +87,8 @@ export function createMap(
     const selected = view.selected
     const list = selected ? [selected] : view.tiles.length ? view.tiles : data.tiles
     const width = host.clientWidth
+    if (!width || !host.clientHeight) return
+    if (map.getCanvas().clientWidth !== width) map.resize()
     const pad = Math.min(width * 0.16, selected ? 32 : view.city ? 50 : 92)
     const top = Math.min(56, host.clientHeight * 0.12)
     const bottom = matchMedia('(max-width:959px)').matches && !view.compact ? 180 : 116
