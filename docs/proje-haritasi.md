@@ -1,6 +1,26 @@
 # Proje Haritası: Deprem Hasar Haritası'nın bütün resmi
 
-**Güncelleme:** 21 Kasım 2026; hazır DamageFormer fine-tune planı (ADR-0007).
+## Bugünkü veri akışı
+
+```mermaid
+flowchart LR
+    Z["DamageFormer • ana ve SAR varyantı"] --> F["Kilitli Türkiye testi"]
+    F --> R["Sonuç JSON ve kare matrisleri"]
+    F --> C["Ana önbellek"] --> Y["Y2 ve hata galerisi"]
+    Z -->|Ana EMA| A["Türkiye uyarlaması • A ve B"]
+    A --> T["Ayrı few-shot testi"] --> R
+    T -->|B tahminleri| V["Matris doğrulama"]
+    R --> V
+    V --> P["Statik web paketi"]
+    P --> W["Svelte ve MapLibre"]
+    S["Sentetik örnekler"] -->|Verisiz kurulum| W
+    R --> D["README tabloları"]
+    Y --> D
+    U["Y3 • etiketsiz SAR uyarlaması"] --> D
+```
+
+[Model kartı](model-karti.md) deneylerin sınırlarını, [arayüz rehberi](ui-yol-haritasi.md)
+haritanın veri kaynaklarını açıklar. Aşağıdaki ilk tasarım ve maliyet tahminleri tarihsel bağlamdır.
 
 Bu belge projenin tamamını tek yerde, görsellerle anlatır: ne yapıyoruz, neden böyle yapıyoruz, her parça neye
 yarıyor, her faz ne üretiyor. Amacı, projeyi baştan sona savunabilecek kadar hâkim olman.
@@ -167,7 +187,7 @@ flowchart TB
     MOD --> G{"guard<br/>HEAD = protokol-kilidi etiketi?<br/>çalışma ağacı temiz mi?"}
     G -->|"evet → TurkeyAccess"| T
     G -->|"hayır"| X["TurkeyLockError<br/>diske dokunulmadan red"]
-    T --> R["Tek çıkarım → önbellek<br/>bütün satırlar, analizler, demo bunu okur"]
+    T --> R["Tek çıkarım → önbellek<br/>zero-shot satırları, Y2 ve galeri"]
 ```
 
 Kilit üç katmanlı:
@@ -188,7 +208,7 @@ flowchart LR
     K["KN1 · 21 Kasım 2026<br/>13 olay kanıtıyla A4 seçildi"] --> P["Protokol 1.3 + iki yapılandırma<br/>protokol-kilidi + varyant-kilidi"]
     P --> A["Ana: ön kontrol → fine-tune<br/>sicaklik → tek final"]
     A --> V["Varyant: ön kontrol → fine-tune<br/>sicaklik → tek final"]
-    V --> C["Matrislerden üç kıyas<br/>önbellekten analiz ve demo"]
+    V --> C["Matrislerden üç kıyas<br/>ana önbellekten Y2 ve galeri"]
 ```
 
 İki etiket kullanıcı tarafından aynı commit'e konur. Varyant ana modelin Türkiye sonucundan önce kilitlenir.
@@ -365,7 +385,7 @@ flowchart TB
     MOD["models<br/>sözleşme + kayıt defteri"]
     TRN["train<br/>eğitim döngüsü (Faz 4)"]
     EVL["eval<br/>metrik, final, bootstrap (Faz 3)"]
-    ANA["analysis<br/>Y1–Y3, galeri (Faz 7)"]
+    ANA["analysis<br/>Y2, Y3 ve galeri (Faz 7)"]
     PRE["preflight<br/>11 kapı (Faz 4)"]
     CLI["cli<br/>hasar komutu"]
 
@@ -473,7 +493,7 @@ iki kilitle başlayan tek Colab akışı aldı. Ayrıntılı plan: [fazlar.md](f
 | 6 | Türkiye değerlendirmesi ve kıyas | Bitti: her koşuda `sicaklik` → tek `final` |
 | 8 | SAR varyantı fine-tune | Bitti: ana sonrası aynı “Run All” |
 | 7 | Analizler | Sonuçlar ve önbellekler hazır olunca |
-| 9 | Demo ve ürünleştirme | Önbellekten; README sayıları dosyadan |
+| 9 | Demo ve ürünleştirme | B test tahminleri ve doğrulanmış statik paket |
 | Ek | Türkiye few-shot A/B (protokol 1.4) | Eğitim, test ve [eşleştirilmiş kıyaslar](bulgular.md#türkiye-few-shot-sonuçları) tamamlandı |
 
 `hasar kiyas` ile varyant − ana birincil; ana − referans ve varyant − referans ikincildir.

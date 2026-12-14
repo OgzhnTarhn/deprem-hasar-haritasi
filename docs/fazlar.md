@@ -1,15 +1,7 @@
 # Faz Planı
 
-**Güncelleme:** 21 Kasım 2026; ADR-0007 ve protokol 1.3. Faz numaraları korunur; iki fine-tune aynı Colab akışındadır.
-
-Her faz ayrı bir Claude Code oturumunda yapılır. Kendi çıkış koşulu sağlanmadan sonraki faza geçilmez. Kod işleri
-orkestra ile, belge işleri doğrudan yapılır. Her fazın başında oturuma şu verilir:
-
-```
-docs/fazlar.md içindeki Faz N'i uygula. Önce CLAUDE.md, docs/tasarim.md ve docs/durum.md'yi oku.
-```
-
-Faz bitince: çıkış koşulları doğrulanır, değişiklikler atomik commit'lere bölünür, `docs/durum.md` güncellenir.
+Bu planın süreleri ve maliyetleri ilk tahminlerdir. Gerçekleşen adımlar [durum kaydında](durum.md),
+deney koşulları [protokolde](protokol.md) yer alır. Tamamlanmış eğitim adımları tarihsel kayıttır.
 
 ## Genel bakış
 
@@ -145,18 +137,12 @@ Her koşu `sicaklik` için yalnız 13 olayın doğrulamasını kullanır; ardın
 Birincil kıyas `hasar kiyas` ile varyant − ana; ikincil kıyaslar hazır DamageFormer referansına karşı.
 Eşleştirilmiş blok bootstrap ve protokol §9 “eşit” kuralı kullanılır. ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
 
-## Faz 7: Analizler (Hafta 7–10, 2–5 CU)
+## Faz 7 — Analizler
 
-Bütün analizler Faz 6'nın tahmin önbelleğini okur; model yeniden çalıştırılmaz.
-
-- Y1: HOT/OSM ve ARIA DPM katmanlarını aynı binalara bağla, anlaşmazlık tablosu, elle denetlenmiş 100–200 bina.
-- Y2: Bina düzeyi belirsizlik (TTA entropisi), risk-kapsam eğrisi, analist bütçesi tablosu, DPM tabanı.
-- Y3 ve KN1'de seçildiyse C1: ayrı transdüktif tablo.
-- KN1'de seçilen N analizleri (sıralama güven aralıkları, referansa göre sıralama, ShakeMap kırılımı).
-- SAR hata galerisi: Capella ve Umbra kırılımı, layover ve gölge, izole hasarlı binalar.
-- **KN2:** Raporlama derinliği; üçüncü tam eğitim isteniyor mu (istenirse "keşif" etiketiyle, kullanıcı kararı).
-
-**Çıkış:** Her analizin JSON'u ve görselleri; olumsuz bulgular dahil `docs/bulgular.md`.
+[Seçenek A](faz7-uygulama-plani.md) tamamlandı. Y2 ve SAR hata galerisi, bina etiketleriyle eşleşen
+ana önbellek karelerini kullanıyor. Sensör bilgisi doğrulanamadığı için kırılım şehir bazında.
+Y3 için önceki transdüktif geçişin matrisleri kullanıldı. [Bulgular](bulgular.md) ayrı raporlandı.
+Y1 ve ek eğitim kapsam dışı.
 
 ## Faz 8: SAR varyantı fine-tune
 
@@ -168,19 +154,15 @@ Bütün analizler Faz 6'nın tahmin önbelleğini okur; model yeniden çalışt�
 **Çıkış:** İki fine-tune ve referans birlikte raporlanır. Fark protokolün “eşit” kuralına göre yazılır;
 Türkiye sonucuna göre model veya ayar seçilmez.
 
-## Faz 9: Demo ve ürünleştirme (Hafta 14–16, < 2 CU)
+## Faz 9 — Yerel web haritası
 
-- **Demo, gerçek 6 Şubat verisiyle:** BRIGHT'ın Türkiye kareleri (Maxar optik + Capella/Umbra SAR). Harita
-  üzerinde önce/sonra görüntüleri, model tahmini, üç referans ve analistin kontrol listesi. Tahminler Faz 6
-  önbelleğinden gelir; demo için model yeniden çalıştırılmaz.
-- BRIGHT dışındaki 6 Şubat bölgeleri (DM2) yalnız açık bir afet sonrası VHR SAR kaynağı doğrulanırsa eklenir.
-  İstanbul hasar demosu yapılmaz: deprem olmadığı için afet sonrası görüntü yok ([fikir-havuzu.md](fikir-havuzu.md)).
-- Faz 4'teki ONNX sonucuna göre dışa aktarım (ONNX, `torch.export` veya PyTorch) ve bina başına gecikme ölçümü.
-- Model kartı, lisans ve atıf tablosu (Maxar Open Data CC BY-NC 4.0 dahil), rakip karşılaştırma tablosu.
-- README: bütün sayılar `results/` dosyalarından üretilir.
-- CV ve LinkedIn metni.
+[Çalıştırma kılavuzu](../README.md#b-modelinin-web-haritası) iki yolu açıklar.
+Verisiz kurulumda temsili görüntüler üretilir. Gerçek veri modunda few-shot B test tahminleri
+kayıtlı matrislerle karşılaştırılarak dışa aktarılır. Svelte ve MapLibre statik paketi okur.
+Tarayıcıda model çalışmaz. [Arayüz kontrolleri](ui-yol-haritasi.md) yerel sürüm içindir.
 
-**Çıkış:** Yabancı biri depoyu tek komutla çalıştırabiliyor; demo yayında.
+Model kartı ve [dışa aktarım denemesi](durum.md#ürünleştirme-ve-sınırlar) hazır.
+Canlı yayın, ağırlık dağıtımı ve eğitilmiş modelin bina başına gecikme ölçümü açık konulardır.
 
 ## Ek deney: Türkiye few-shot A/B (protokol 1.4 §15)
 

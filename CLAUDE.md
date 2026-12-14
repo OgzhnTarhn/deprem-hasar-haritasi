@@ -57,7 +57,7 @@ hazır DamageFormer zero-shot 37,20 `[ZS-EVENT mIoU, repro]`. ChangeMamba 41,28 
 - `max_iters`: BRIGHT kodunda **örnek** sayısı (800.000 / 16 = 50.000 adım), ChangeMamba kodunda **adım** sayısı.
 - Olay adı: önce `_pre_disaster` / `_post_disaster` eki atılır, sonra `rsplit('_', 1)[0]` alınır
   (`la_palma-volcano_00000001` → `la_palma-volcano`). `split('_')[0]` alt çizgili olay adlarında yanlış sonuç verir.
-- `standard_ML` bölmesinde Türkiye eğitimde (777/113/224). Bu projede yalnız `cross_event/zero_shot` mantığı.
+- `standard_ML` bölmesinde Türkiye eğitimde (777/113/224). Ana deney `cross_event/zero_shot` kullanır. Few-shot A/B için protokol §15 geçerlidir.
 - Resmî betikler eğitim sırasında test olayını da değerlendiriyor; bizim kodda kapalı.
 - ChangeMamba'nın eğitimdeki mIoU'su bina maskesi uygulamadan hesaplanıyor; başlık metriğinin yolu tasarımda kilitli.
 - Bazı karelerde SAR tamamen boş (nodata); kayıpta yok sayılır.
@@ -72,13 +72,14 @@ hazır DamageFormer zero-shot 37,20 `[ZS-EVENT mIoU, repro]`. ChangeMamba 41,28 
   verecek biçimde çalışır.
 - **Kalite:** `ruff`, `pytest`, `nbstripout`. CI veri gerektirmeyen sentetik testlerle CPU'da çalışır.
 
-## Planlanan düzen
+## Depo düzeni
 
 ```
-configs/     tek YAML yapılandırması (config hash'i run_id'nin parçası)
+configs/     koşu başına YAML yapılandırması (config hash'i run_id'nin parçası)
 src/hasar/   veri, model, eğitim, metrik, değerlendirme
 notebooks/   ince Colab defterleri
 tests/       veri gerektirmeyen testler
 results/     her sayının kaynağı JSON dosyaları
+web/         Svelte ve MapLibre, temsili veri veya doğrulanmış few-shot B test paketi
 docs/        tasarım, ADR'ler, raporlar
 ```
