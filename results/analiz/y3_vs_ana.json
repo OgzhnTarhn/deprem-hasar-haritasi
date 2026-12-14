@@ -1,0 +1,21 @@
+{
+  "commit": "db675a6ef2d6f220c285bb3d8d1ab761430c5ac9",
+  "config_hash": "708fdc1f5ecb",
+  "created_at": "2026-12-14T09:53:59.811751+00:00",
+  "extra": {
+    "model_a": "ana",
+    "model_b": "Y3",
+    "verdict": "eşit"
+  },
+  "metric_tag": "[ZS-EVENT mIoU, transduktif-y3-eslestirilmis-fark]",
+  "model": "ana",
+  "seed": 0,
+  "split": "zero_shot/test",
+  "values": {
+    "a_miou_pct": 40.436349321550864,
+    "b_miou_pct": 40.44077151305095,
+    "diff_pct": 0.00442219150008083,
+    "high_pct": 0.07125946223158791,
+    "low_pct": -0.057551215945569195
+  }
+}
