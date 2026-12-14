@@ -224,7 +224,8 @@
             type="button"
             class="chapter-step"
             aria-pressed={cityIndex === i}
-            aria-label={`${name || 'Tüm şehirler'} adımını haritada göster (${i + 1} / ${citySteps.length})`}
+            aria-describedby={'scene-' + i}
+            title={`${name || 'Tüm şehirler'} adımını haritada göster`}
             onclick={() => (cityIndex = i)}
           >
             <span class="step-count mono"
@@ -240,7 +241,7 @@
                     : 'MODELİN EN ÇOK ZORLANDIĞI ŞEHİR'}
             </span>
           </button>
-          <h2>{name || 'Şehirlere yakından bakın'}</h2>
+          <h2 id={'scene-' + i}>{name || 'Şehirlere yakından bakın'}</h2>
           {#if item}
             <p>
               {item.adet}
@@ -320,7 +321,7 @@
           </div>
           <div class="between error-actions">
             <button
-              aria-label={title + ' için tahmin ve etiketi karşılaştır'}
+              aria-label={'Sürgüyle karşılaştır · ' + title + ' için tahmin ve etiket'}
               onclick={() => {
                 comparison = true
                 viewerTile = tile
