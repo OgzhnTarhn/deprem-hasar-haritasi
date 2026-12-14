@@ -148,6 +148,10 @@ export function selection(data: Bundle, hash: string) {
   return { city: chosen, tile, invalid: Boolean((city && !chosen) || (id && !tile)) }
 }
 
+function searchKey(value: string) {
+  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')
+}
+
 export function filterTiles(
   tiles: Tile[],
   city: string | undefined,
@@ -156,10 +160,14 @@ export function filterTiles(
   high: number,
   damage: boolean,
 ) {
-  const search = query.toLocaleLowerCase('tr-TR').trim()
-  return tiles.filter(({ properties: p }) => {
+  const terms = searchKey(query).split(/[\s·]+/).filter(Boolean)
+  return tiles.filter((tile) => {
+    const p = tile.properties
     if (city && p.sehir !== city) return false
-    if (!(p.ad + ' ' + p.sehir).toLocaleLowerCase('tr-TR').includes(search)) return false
+    if (terms.length) {
+      const text = searchKey(p.ad + ' ' + p.sehir + ' kare ' + shortId(tile))
+      if (!terms.every((term) => text.includes(term))) return false
+    }
     const ratio = p.hasar_orani
     if (ratio === null) return !damage && low === 0 && high === 100
     return (!damage || ratio > 0) && ratio * 100 >= low && ratio * 100 <= high

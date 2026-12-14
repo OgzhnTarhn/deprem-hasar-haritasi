@@ -33,6 +33,18 @@ const data = {
 } as Bundle
 
 describe('Keşif', () => {
+  it('Şehir ve kareyi Türkçe klavye gerektirmeden birlikte arar', () => {
+    const tile = {
+      ...tiles[2],
+      properties: { ...tiles[2].properties, ad: 'turkey-earthquake_00000510', sehir: 'Kahramanmaraş' },
+    }
+    const list = [...tiles, tile]
+    for (const query of ['KAHRAMANMARAS 0510', '510  maraş', 'Maraş · Kare 0510']) {
+      expect(filterTiles(list, undefined, query, 0, 100, false)).toEqual([tile])
+    }
+    expect(filterTiles(list, undefined, 'ISLAHIYE', 0, 100, false)).toEqual(tiles.slice(0, 3))
+    expect(filterTiles(list, 'Antakya', 'maras', 0, 100, false)).toEqual([])
+  })
   it('Türkçe karakterli paylaşım adreslerini ve yanlış kareleri ayırır', () => {
     expect(selection(data, route('İslahiye', tiles[2])).tile).toBe(tiles[2])
     expect(selection(data, route('Antakya', tiles[0])).invalid).toBe(true)
