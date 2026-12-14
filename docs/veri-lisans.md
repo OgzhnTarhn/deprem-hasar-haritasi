@@ -1,26 +1,25 @@
 # Veri ve Lisans Tablosu
 
-**Sürüm:** 1 (Faz 0, 6 Kasım 2026). Projede kullanılan ya da kullanılması planlanan her veri, model ağırlığı ve
-kodun kaynağı, lisansı ve kullanım biçimi. "Doğrulanacak" yazan satırlar, ilgili faz başlamadan önce kaynağın kendi
-sayfasından teyit edilir. README'deki atıf tablosu bu dosyadan üretilir.
+[Depo lisansı](../LICENSE) kodu kapsar. Aşağıdaki envanter, kullanılan kaynakları ve
+ilk planda değerlendirilen seçenekleri ayırır. Kaynakların dağıtım koşulları ayrıca incelenmelidir.
 
 ## 1. Eğitim ve test verisi
 
 | Kaynak | İçerik | Lisans | Kullanım | Durum |
 |---|---|---|---|---|
-| BRIGHT, Hugging Face `Kullervo/BRIGHT` | 14 olay, 4.246 çift, optik + SAR + etiket | Veri kartı: CC BY-SA 4.0 | Eğitim (13 olay), test (Türkiye) | ✅ Kart okundu (araştırma raporu) |
+| [BRIGHT veri kartı](https://huggingface.co/datasets/Kullervo/BRIGHT) | 14 olay, 4.246 çift, optik + SAR + etiket | Veri kartı: CC BY-SA 4.0 | Eğitim (13 olay), test (Türkiye) | ✅ Kart okundu (araştırma raporu) |
 | BRIGHT SAR alt kaynağı | Capella Open Data, Umbra Open Data | CC BY 4.0 (Umbra'da değiştirilmiş CC BY 4.0) | BRIGHT içinde | Doğrulanacak (Faz 2): torchgeo eklentisi bu atfı veriyor |
 | BRIGHT optik alt kaynağı | Çoğunlukla Maxar Open Data | CC BY-NC 4.0 (Maxar) | BRIGHT içinde | Doğrulanacak (Faz 2): BRIGHT kartındaki CC BY-SA ile Maxar'ın NC şartı arasındaki ilişki not edilecek |
-| Ukrayna, Myanmar, Meksika optiği | HF zip'inde var; BRIGHT README'si bu olayların optiğinin dağıtılamadığını yazıyor | Belirsiz | Eğitim | ⚠️ Karar: HF kopyası kullanılır, README'de not düşülür (tasarım §12). Bu olaylar çıkarılırsa hasarlı piksellerin yaklaşık %63'ü kaybolur ve 41,28 kıyası bozulur |
-| BRIGHT bölme listeleri | `bda_benchmark/dataset/splitname/standard_ML/*.txt` | Apache-2.0 (depo) | Bölme (ADR-0001) | ✅ Faz 0'da okundu; commit SHA'sı Faz 2'de sabitlenir |
+| Ukrayna, Myanmar, Meksika optiği | HF zip'inde var; [BRIGHT README'si](https://github.com/ChenHongruixuan/BRIGHT) bu olayların optiğinin dağıtılamadığını yazıyor | Belirsiz | Eğitim | HF kopyası eğitimde kullanıldı. Kaynak görüntüler paylaşılmıyor. |
+| BRIGHT bölme listeleri | `bda_benchmark/dataset/splitname/standard_ML/*.txt` | Apache-2.0 (depo) | Bölme (ADR-0001) | [Sabit kaynak kaydı](../third_party/bright/SOURCE.md) |
 
 ## 2. Model ağırlıkları
 
 | Kaynak | İçerik | Lisans | Kullanım | Durum |
 |---|---|---|---|---|
-| Zenodo 14037769 (güncel sürüm 15479555) | ImageNet `vssm_tiny_0230_ckpt_epoch_262.pth`, md5 `d64653bba8f6e5c0d6f4ac6275e1be61` | CC BY 4.0 | Ana model başlangıcı (`hasar agirlik`) | ✅ Faz 4'te API'den doğrulandı (7 Kasım 2026); eski kayıt adresi 404 verir, indirme 15479555'ten |
+| Zenodo 14037769 (güncel sürüm 15479555) | ImageNet `vssm_tiny_0230_ckpt_epoch_262.pth`, md5 `d64653bba8f6e5c0d6f4ac6275e1be61` | CC BY 4.0 | ChangeMamba ön kontrolü | ✅ Faz 4'te API'den doğrulandı (7 Kasım 2026); eski kayıt adresi 404 verir, indirme 15479555'ten |
 | Zenodo 14037769 / 15479555 | `ckpt_ChangeMamba_bright_standard_ML_split.pth` | CC BY 4.0 | **Kullanılmaz** (Türkiye'yi gördü, ADR-0003); `hasar.models.weights` bu adı reddeder | – |
-| Zenodo 15349462 | Türkiye zero-shot checkpoint'leri: UNet, SiamCRNN, SiamAttnUNet, DeepLabV3+, DamageFormer | CC BY 4.0 | Yeniden üretim (Faz 3); KN1'de kabul edilirse topluluk ve güven aralığı analizi | ✅ |
+| [Zenodo 15349462](https://zenodo.org/records/15349462) | Türkiye zero-shot checkpoint'leri: UNet, SiamCRNN, SiamAttnUNet, DeepLabV3+, DamageFormer | CC BY 4.0 | Yeniden üretim ve DamageFormer başlangıcı. DeepLabV3+ kıyas dışında | ✅ |
 | Swin-T ImageNet ağırlıkları | DamageFormer yedeği için | timm / Microsoft (MIT) | Yalnız yedeğe geçilirse | Doğrulanacak (Faz 4) |
 | MaRS, DINOv3 | SAR ve optik temel modeller | Belirsiz / kullanım kısıtlı | **Kullanılmaz** (ADR-0003) | – |
 
@@ -33,7 +32,7 @@ sayfasından teyit edilir. README'deki atıf tablosu bu dosyadan üretilir.
 
 Üçüncü taraf kod alındığı commit'le, lisans dosyasıyla ve `PATCHES.md` değişiklik listesiyle saklanır (ADR-0006).
 
-## 4. Analiz katmanları (Faz 7)
+## 4. Aday analiz katmanları (Seçenek A sonuçlarında kullanılmadı)
 
 | Kaynak | İçerik | Lisans | Kullanım | Durum |
 |---|---|---|---|---|
@@ -50,9 +49,15 @@ sayfasından teyit edilir. README'deki atıf tablosu bu dosyadan üretilir.
 | Maxar Open Data, `Kahramanmaras-turkey-earthquake-23` | CC BY-NC 4.0 | BRIGHT dışı bölgeler (DM2) için yalnız öncesi optik; ticari olmayan kullanım |
 | Capella / Umbra açık verisinde Türkiye | – | 6 Kasım 2026 taramasında bulunamadı |
 
-## 6. Sonuç dosyaları ve depo
+## 6. Depo ve dağıtım sınırları
 
-- Depo kodu: Faz 1'de lisans seçilir (öneri: Apache-2.0, üçüncü taraf kodla uyumlu).
-- Model çıktıları ve demo görselleri BRIGHT'tan türediği için CC BY-SA 4.0 ve Maxar'ın NC şartına tabidir; README'de
-  belirtilir.
-- Veri, checkpoint ve büyük çıktılar git'e girmez (`.gitignore`).
+- [Proje](../LICENSE), [BRIGHT kodu](../third_party/bright/LICENSE) ve
+  [ChangeMamba kodu](../third_party/changemamba/LICENSE) için lisans metinleri depoda tutulur.
+- README ekranlarında [sentetik örnekler](../web/fixtures/generate.mjs) kullanılır.
+  Alt harita [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/)
+  ve [OpenStreetMap katkıcılarına](https://www.openstreetmap.org/copyright) atıf içerir.
+- Gerçek görüntü paketi, galeri PNG'leri ve ağırlıklar Git dışında kalır. BRIGHT veri kartındaki
+  CC BY-SA 4.0 kaydı, alt kaynakların koşullarını tek başına açıklamaz. Özellikle Maxar'ın
+  ticari olmayan kullanım şartı ile Capella ve Umbra atıfları dağıtım öncesi teyit edilmelidir.
+- Hazır başlangıç ağırlıklarının kaynak lisansı, eğitilmiş ağırlıkların yeniden dağıtımı için
+  tek başına onay sayılmadı. Yayın kararı ayrıca alınır.
