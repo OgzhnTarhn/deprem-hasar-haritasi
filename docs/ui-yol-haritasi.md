@@ -1,5 +1,12 @@
 # Web haritası ve doğrulama
 
+## Paylaşım önizlemesi
+
+[Önizleme görseli](../web/paylasim.png) yalnızca temsili veriyi gösterir.
+Alan adı belirlendiğinde derleme sırasında `VITE_SITE_URL` değerini uygulamanın
+tam dizin adresine ayarlayın. Böylece `og:image` mutlak URL kullanır. Yerel
+derlemede göreli yol kullanılır. Bu ayar yayın yapmaz.
+
 [Kurulum](../README.md#hızlı-başlangıç) · [Veri akışı](proje-haritasi.md#bugünkü-veri-akışı) · [Model kartı](model-karti.md)
 
 ## Veri kaynakları

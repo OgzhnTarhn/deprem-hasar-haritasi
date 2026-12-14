@@ -67,7 +67,7 @@ function mapLibreModules(): Plugin {
 }
 
 export default defineConfig(async ({ mode, command }) => {
-  const { VITE_DATA_URL } = loadEnv(mode, process.cwd())
+  const { VITE_DATA_URL, VITE_SITE_URL } = loadEnv(mode, process.cwd())
   const example = !VITE_DATA_URL && !existsSync('public/data')
   if (mode === 'real' && !VITE_DATA_URL) {
     const manifest = 'public/data/manifest.json'
@@ -89,6 +89,18 @@ export default defineConfig(async ({ mode, command }) => {
     plugins: [
       svelte(),
       mapLibreModules(),
+      {
+        name: 'site-metadata',
+        generateBundle() {
+          this.emitFile({ type: 'asset', fileName: 'paylasim.png', source: readFileSync('paylasim.png') })
+          this.emitFile({ type: 'asset', fileName: 'robots.txt', source: 'User-agent: *\nAllow: /\n' })
+        },
+        transformIndexHtml() {
+          const path = 'paylasim.png'
+          const content = VITE_SITE_URL ? new URL(path, VITE_SITE_URL.replace(/\/?$/, '/')).href : './' + path
+          return [{ tag: 'meta', attrs: { property: 'og:image', content } }]
+        },
+      },
       hero && storyImages(publicDir, hero),
       !VITE_DATA_URL && {
         name: 'preload-map-data',
