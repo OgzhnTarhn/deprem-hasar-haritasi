@@ -1,6 +1,7 @@
 import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { image, type Tile, type Layer, type Bundle } from './data'
+import { prepareBasemap } from './basemap'
 
 export interface View {
   tiles: Tile[]
@@ -24,7 +25,6 @@ export function createMap(
   let alive = true
   const map = new maplibregl.Map({
     container: host,
-    style: 'https://tiles.openfreemap.org/styles/positron',
     center: data.sehirler.find((c) => c.ad === initial.city)?.merkez ?? data.sehirler[0].merkez,
     zoom: 7,
     attributionControl: false,
@@ -75,6 +75,9 @@ export function createMap(
   const timer = setTimeout(useLocalStyle, 6000)
   map.on('error', (event) => {
     if (!('sourceId' in event)) useLocalStyle()
+  })
+  map.setStyle('https://tiles.openfreemap.org/styles/positron', {
+    transformStyle: (_, style) => prepareBasemap(style),
   })
 
   function bounds(tiles: Tile[]): LngLatBoundsLike {
