@@ -184,7 +184,6 @@ def test_missing_split_in_tagged_commit_raises(tmp_path: Path) -> None:
         require_fewshot_access(repo, "adapt")
 
 
-
 def test_locked_file_missing_in_tag_and_head_raises(tmp_path: Path) -> None:
     repo = _init_fewshot_repo(tmp_path / "repo", tag=False)
     git(repo, "rm", "-q", "configs/fewshot_b.yaml")
@@ -193,6 +192,7 @@ def test_locked_file_missing_in_tag_and_head_raises(tmp_path: Path) -> None:
 
     with pytest.raises(TurkeyLockError):
         require_fewshot_access(repo, "adapt")
+
 
 def test_sha_mismatch_committed_before_tag_raises(tmp_path: Path) -> None:
     tampered = _synthetic_split()

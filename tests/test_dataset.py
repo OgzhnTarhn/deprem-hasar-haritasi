@@ -408,7 +408,6 @@ def test_fewshot_eval_enforces_allowed_tiles(tmp_path: Path) -> None:
         BrightDataset(missing, [other_turkey], mode="eval", access=test_access)
 
 
-
 def test_fewshot_eval_rejects_adapt_token(tmp_path: Path) -> None:
     adapt_access = FewshotAccess(
         tag="fewshot-kilidi",
@@ -419,6 +418,7 @@ def test_fewshot_eval_rejects_adapt_token(tmp_path: Path) -> None:
 
     with pytest.raises(TurkeyLockError):
         BrightDataset(tmp_path / "missing", [TURKEY_NAME], mode="eval", access=adapt_access)
+
 
 # --------------------------------------------------------------------------- validation
 

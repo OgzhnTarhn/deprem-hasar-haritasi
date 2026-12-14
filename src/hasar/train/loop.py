@@ -94,9 +94,7 @@ def _check_guard(train_set: Any, val_set: Any) -> None:
                     and str(name) in access.allowed
                 ):
                     continue
-                raise TurkeyLockError(
-                    f"{split_name} bölmesinde izinsiz Türkiye karesi var ({name})."
-                )
+                raise TurkeyLockError(f"{split_name} bölmesinde izinsiz Türkiye karesi var ({name}).")
 
 
 def _train_sampler(

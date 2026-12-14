@@ -69,10 +69,7 @@ def locked_split(monkeypatch, tmp_path):
     split_path = tmp_path / FEWSHOT_SPLIT_FILE
     split_path.parent.mkdir(parents=True)
     parts = {"adapt": ADAPT, "buffer": [TEST[4]], "test": [TEST[5]]}
-    digests = {
-        key: hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest()
-        for key, names in parts.items()
-    }
+    digests = {key: hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest() for key, names in parts.items()}
     split_path.write_text(json.dumps({**parts, "sha256": digests}), encoding="utf-8")
     return access, require
 

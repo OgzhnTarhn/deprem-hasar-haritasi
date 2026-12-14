@@ -516,13 +516,14 @@ def test_cli_sonuc_al_copies_compares_and_updates_readme(downloaded_results, wit
     if with_blocks:
         blocks.parent.mkdir(parents=True)
         blocks.write_text(
-            json.dumps({
-                "tile_centers": [
-                    {"name": f"synthetic_{i}", "lat": 37.0 + (i // 2) * 0.1, "lon": 36.0}
-                    for i in range(4)
-                ],
-                "clusters": [{"nearest_place": "sentetik", "center_lat": 37.0, "center_lon": 36.0}],
-            }),
+            json.dumps(
+                {
+                    "tile_centers": [
+                        {"name": f"synthetic_{i}", "lat": 37.0 + (i // 2) * 0.1, "lon": 36.0} for i in range(4)
+                    ],
+                    "clusters": [{"nearest_place": "sentetik", "center_lat": 37.0, "center_lon": 36.0}],
+                }
+            ),
             encoding="utf-8",
         )
     load_blocks = Mock(wraps=bootstrap.turkey_blocks)
