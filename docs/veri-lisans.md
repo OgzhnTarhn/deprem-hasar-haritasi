@@ -59,5 +59,7 @@ ilk planda değerlendirilen seçenekleri ayırır. Kaynakların dağıtım koşu
 - Gerçek görüntü paketi, galeri PNG'leri ve ağırlıklar Git dışında kalır. BRIGHT veri kartındaki
   CC BY-SA 4.0 kaydı, alt kaynakların koşullarını tek başına açıklamaz. Özellikle Maxar'ın
   ticari olmayan kullanım şartı ile Capella ve Umbra atıfları dağıtım öncesi teyit edilmelidir.
-- Hazır başlangıç ağırlıklarının kaynak lisansı, eğitilmiş ağırlıkların yeniden dağıtımı için
-  tek başına onay sayılmadı. Yayın kararı ayrıca alınır.
+- [v0.1.0 paketlerinde](surum.md) ana, A ve B için ince ayar yapılmış EMA ağırlıkları bulunur.
+  Hongruixuan Chen ve diğerlerinin [BRIGHT başlangıç ağırlığı](https://doi.org/10.5281/zenodo.15349462)
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) kaydıyla sunuluyor. Her arşivde
+  kaynak ve yapılan değişiklikler belirtilir. Görüntüler sürüme dahil edilmemiştir.

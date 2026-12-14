@@ -1,8 +1,8 @@
 # Değişiklik günlüğü
 
-Bu kayıtlar depodaki geliştirmeleri özetler. Yayımlanmış sürüm veya dağıtılmış model anlamına gelmez.
+## [v0.1.0](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/releases/tag/v0.1.0) · 14 Aralık 2026
 
-## Yayımlanmamış
+[İndirme ve doğrulama rehberi](docs/surum.md) üç model paketini, videoyu, çevrimdışı sunumu ve PDF özetini açıklar.
 
 ### Harita ve analizler
 

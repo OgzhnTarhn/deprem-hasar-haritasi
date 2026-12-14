@@ -4,7 +4,7 @@ Deprem öncesi optik görüntü ile deprem sonrası radarı (SAR) birlikte kulla
 bina hasarını piksel düzeyinde tahmin ediyor. Etkileşimli haritada tahminleri referans etiketlerle
 karşılaştırabilir, yanlış alarmları ve kaçırılan yıkımları inceleyebilirsiniz.
 
-[Yerelde çalıştır](#hızlı-başlangıç) · [Sonuçlar](#sonuçlar) · [Model kartı](docs/model-karti.md) ·
+[Sürümü indir](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/releases/tag/v0.1.0) · [Paket rehberi](docs/surum.md) · [Yerelde çalıştır](#hızlı-başlangıç) · [Sonuçlar](#sonuçlar) · [Model kartı](docs/model-karti.md) ·
 [Mimari](docs/proje-haritasi.md#bugünkü-veri-akışı) · [English](README.en.md) · [Katkı](CONTRIBUTING.md) · [Atıf](CITATION.cff) · [Değişiklikler](CHANGELOG.md)
 
 **[▶ Harita demosu · 26 saniye](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/raw/refs/heads/main/docs/gorseller/harita-demo.mp4)** · Türkçe altyazılı MP4 · [Sabit görsel](docs/gorseller/ornek-giris.png)
@@ -243,5 +243,5 @@ paketi ayrıca taşıyın veya `VITE_DATA_URL` ile paketin bulunduğu dizini gö
 [Veri kartı](https://huggingface.co/datasets/Kullervo/BRIGHT) CC BY-SA 4.0 belirtir.
 Eğitimde Hugging Face kopyası kullanıldı. BRIGHT ekibi Ukrayna, Myanmar ve Meksika optiklerini
 yeniden dağıtamadığını belirtiyor. Maxar Open Data için ticari olmayan kullanım şartı ayrıca
-dikkate alınmalıdır. Gerçek görüntüler ve ağırlıklar depoya dahil edilmez.
+dikkate alınmalıdır. Gerçek görüntüler Git dışında tutulur. Ana, A ve B ağırlıkları [sürüm dosyalarında](docs/surum.md) bulunur.
 [Kaynaklar ve dağıtım sınırları](docs/veri-lisans.md).

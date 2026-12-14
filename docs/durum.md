@@ -223,7 +223,8 @@ Ayrıntı: [colab.md](colab.md), [protokol.md](protokol.md).
 ## Ürünleştirme ve sınırlar
 
 - [Web haritası](../README.md#b-modelinin-web-haritası) yerelde çalışıyor. B test tahminleri
-  kayıtlı matrislerle doğrulanıp statik pakete çevriliyor. Web ve ağırlık yayını yapılmadı.
+  kayıtlı matrislerle doğrulanıp statik pakete çevriliyor. Web yayını yapılmadı.
+  [Sürüm paketleri](surum.md) ana, A ve B ağırlıklarını içerir. Varyant ağırlığı bulunamadı.
 - [Dışa aktarım denemesinde](../results/arastirma/disa_aktarim_damageformer_swin_t.json)
   ONNX ve torch.export başarılı oldu. Kayıtta checkpoint yok. CPU gecikmesi deneme girdisi
   için ölçüldü. Eğitilmiş B modelinin bina başına gecikmesi ölçülmedi.

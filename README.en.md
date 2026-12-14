@@ -1,6 +1,6 @@
 # Earthquake damage mapping
 
-[Türkçe](README.md) · [Results](README.md#sonuçlar) · [Model card](docs/model-karti.md) · [How to cite](CITATION.cff)
+[Türkçe](README.md) · [Download models and demo](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/releases/tag/v0.1.0) · [Results](README.md#sonuçlar) · [Model card](docs/model-karti.md) · [How to cite](CITATION.cff)
 
 Can a model trained on earlier disasters distinguish intact, damaged and destroyed buildings after an earthquake it has never seen? This project pairs pre-event optical imagery with post-event synthetic aperture radar (SAR). It evaluates DamageFormer on the February 2023 earthquakes in Türkiye and lets readers inspect the errors on an interactive map.
 
@@ -64,4 +64,4 @@ The map is a research tool. Do not use it for structural safety, evacuation, dem
 
 [Code license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Data and redistribution notes](docs/veri-lisans.md)
 
-The work uses [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT), including optical and SAR imagery from multiple providers. The repository excludes the real image package and model weights. The sample basemap credits [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+The work uses [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT), including optical and SAR imagery from multiple providers. The real image package is excluded. The release includes the main, A and B weights and SHA-256 checksums. The SAR variant weights are unavailable. The sample basemap credits [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
