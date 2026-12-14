@@ -117,6 +117,9 @@ Bu tablo `hasar readme` ile results/ dosyalarından üretildi; elle düzenlemeyi
 | zs-ana | fewshot/test | [FS-EVENT mIoU, zs-ana] | 40,65 [39,54; 41,77] | `fewshot/kiyas/zs_ana.json` |
 <!-- fewshot:bitir -->
 
+<!-- analiz:basla -->
+<!-- analiz:bitir -->
+
 ## Hızlı başlangıç
 
 ```bash

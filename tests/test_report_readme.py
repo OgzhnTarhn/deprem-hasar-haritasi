@@ -382,6 +382,31 @@ def test_cli_readme_check_detects_new_result(tmp_path: Path) -> None:
     assert main(["readme", "--readme", str(readme), "--results", str(results), "--check"]) == 1
 
 
+def test_analysis_is_separate_by_tag_and_by_path(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    write(results, "ana/final.json", make_record())
+    write(results, "analiz/diff.json", make_record(metric_tag="[ZS-EVENT mIoU, eslestirilmis-fark]"))
+    write(results, "alt/y3.json", make_record(metric_tag="[ZS-EVENT mIoU, transduktif-y3]"))
+    write(
+        results,
+        "alt/y2.json",
+        make_record(
+            metric_tag="[ZS-EVENT bina-makro-F1, analist-butce]",
+            values={"aurc": 0.12345, "belirsizlik_10_macro_f1_pct": 43.25},
+            extra={"tiles": 7},
+        ),
+    )
+    readme = tmp_path / "README.md"
+    readme.write_text(readme_with_block() + "<!-- analiz:basla -->\n<!-- analiz:bitir -->\n", encoding="utf-8")
+    assert update_readme(readme, results)
+    assert check_readme(readme, results)
+    main, analysis = readme.read_text(encoding="utf-8").split("<!-- analiz:basla -->")
+    assert "ana/final.json" in main and "ana/final.json" not in analysis
+    for name in ("diff.json", "y3.json", "y2.json"):
+        assert name not in main and name in analysis
+    assert "7 kare" in analysis and "AURC 0,123" in analysis and "belirsizlik %10 → 43,25" in analysis
+
+
 def test_value_cell_formats_class_wise_paired_differences() -> None:
     from hasar.report import _value_cell
 

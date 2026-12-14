@@ -17,6 +17,8 @@ START = "<!-- sonuclar:basla -->"
 END = "<!-- sonuclar:bitir -->"
 FEWSHOT_START = "<!-- fewshot:basla -->"
 FEWSHOT_END = "<!-- fewshot:bitir -->"
+ANALYSIS_START = "<!-- analiz:basla -->"
+ANALYSIS_END = "<!-- analiz:bitir -->"
 _FEWSHOT_HEADING = (
     "### Few-shot ek deneyi (Türkiye uyarlama etiketleri kullanılır; zero-shot ile ve 41,28 ile kıyaslanmaz)"
 )
@@ -56,6 +58,18 @@ def collect(results: Path | str) -> list[tuple[Path, ResultRecord]]:
 
 def _value_cell(values: dict[str, float]) -> str:
     """Render the value cell, preferring the headline metric and appending a CI when present."""
+    if "aurc" in values:
+        parts = [f"AURC {values['aurc']:.4f}".replace(".", ",")]
+        budgets: dict[str, dict[int, float]] = {}
+        for key, value in values.items():
+            if key.endswith("_macro_f1_pct"):
+                ranking, _, pct = key.removesuffix("_macro_f1_pct").rpartition("_")
+                if ranking and pct.isdigit():
+                    budgets.setdefault(ranking, {})[int(pct)] = value
+        for ranking, scores in sorted(budgets.items()):
+            cells = [f"%{pct} → {format_number(value)}" for pct, value in sorted(scores.items())]
+            parts.append(f"{ranking} " + " · ".join(cells))
+        return "<br>".join(parts)
     if "damaged_diff_pct" in values and "destroyed_diff_pct" in values:
         parts = []
         for label, prefix in (("hasarlı", "damaged"), ("yıkık", "destroyed")):
@@ -82,13 +96,14 @@ def render_table(records: list[tuple[Path, ResultRecord]], *, headline: str = "[
     lines = [_HEADER, _SEPARATOR]
     for path, record in ordered:
         label = record.model
+        if "analist-butce" in record.metric_tag and "tiles" in record.extra:
+            label += f" ({record.extra['tiles']} kare)"
         if "model_a" in record.extra and "model_b" in record.extra:
             label = f"{record.extra['model_b']} − {record.extra['model_a']}"
         elif path.parts[0] == "fewshot" and record.metric_tag.startswith("[VAL13 "):
             label = f"fewshot_{path.parent.name}"
         lines.append(
-            f"| {label} | {record.split} | {record.metric_tag} | "
-            f"{_value_cell(record.values)} | `{path.as_posix()}` |"
+            f"| {label} | {record.split} | {record.metric_tag} | {_value_cell(record.values)} | `{path.as_posix()}` |"
         )
     return "\n".join(lines)
 
@@ -105,7 +120,11 @@ def _replace_block(text: str, start_marker: str, end_marker: str, body: str) -> 
 def _render_readme(text: str, results: Path | str) -> str:
     zero_shot: list[tuple[Path, ResultRecord]] = []
     fewshot: list[tuple[Path, ResultRecord]] = []
+    analysis: list[tuple[Path, ResultRecord]] = []
     for path, record in collect(results):
+        if path.parts[0] == "analiz" or any(q in record.metric_tag for q in ("transduktif-y3", "analist-butce")):
+            analysis.append((path, record))
+            continue
         base_tag = record.metric_tag[1:-1].split(",", 1)[0].strip()
         # Both experiments validate on the same 13 events. Keep each arm with its own test results.
         arm_validation = path.parts[0] == "fewshot" and base_tag == "VAL13 mIoU"
@@ -113,6 +132,11 @@ def _render_readme(text: str, results: Path | str) -> str:
         target.append((path, record))
 
     text = _replace_block(text, START, END, f"{NOTE}\n\n{render_table(zero_shot)}\n")
+    if analysis or ANALYSIS_START in text or ANALYSIS_END in text:
+        body = ""
+        if analysis:
+            body = f"### Faz 7 analizleri (başlık sonucundan ayrı)\n\n{NOTE}\n\n{render_table(analysis)}\n"
+        text = _replace_block(text, ANALYSIS_START, ANALYSIS_END, body)
     if not fewshot and (FEWSHOT_START not in text or FEWSHOT_END not in text):
         return text
 
