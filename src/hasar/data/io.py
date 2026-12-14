@@ -131,6 +131,12 @@ def _read_target(path: Path) -> np.ndarray:
     return target
 
 
+def read_sar(root: Path | str, name: str, access: TurkeyAccess | None = None) -> np.ndarray:
+    """Read only the post-event SAR band, without opening optical images or labels."""
+    _check_turkey(name, access)
+    return _read_post(tile_paths(root, name).post)
+
+
 def read_tile(
     root: Path | str,
     name: str,
