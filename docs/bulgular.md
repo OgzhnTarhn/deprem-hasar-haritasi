@@ -1,13 +1,9 @@
 # Bulgular
 
 Olumlu ve olumsuz bütün bulgular burada toplanır (kural 6). Belgede elle yazılmış sonuç sayısı yoktur (kural 5):
-her bulgu, sayısını taşıyan `results/` dosyasını ve metrik etiketini gösterir. Türkiye ölçümleri kilitli `final` ve
-`fewshot-test` adımlarından gelir.
-
-| Durum | Anlamı |
-|---|---|
-| ✅ | Ölçüldü ve kaydedildi |
-| ⏳ | Kod hazır, ölçüm bekliyor (GPU veya `final` sonrası) |
+her bulgu, sayısını taşıyan `results/` dosyasını ve metrik etiketini gösterir. Ana ölçümler kilitli `final` ve
+`fewshot-test` adımlarından gelir. Y2 ve galeri yalnız erişilebilen alt kümeyi kapsar.
+Y3 ayrı bir transdüktif analizdir. [Model kartı](model-karti.md) kullanım sınırlarını açıklar.
 
 ## Faz 3: Yeniden üretim
 
@@ -50,7 +46,7 @@ her bulgu, sayısını taşıyan `results/` dosyasını ve metrik etiketini gös
 
 [Önbellekteki](../results/analiz/y2_butce.json) 607 karenin 542 tanesi
 [kilitli 1.001 karelik listede](../results/arastirma/turkiye_bina_kareleri.json).
-Bu kesişimde 61.132 bina değerlendirildi. Önbelleğin hangi parçalarının indirildiği kapsamı
+Bu kesişimde 61.132 bina değerlendirildi. Galeri de aynı karelerle sınırlıdır. Önbelleğin hangi parçalarının indirildiği kapsamı
 belirledi. Sonuçlar tüm Türkiye test kümesine genellenemez.
 
 Flip-TTA olasılıklarının entropisini her bina içinde ortaladık. En az belirsiz binalardan

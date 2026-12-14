@@ -34,11 +34,17 @@ bir kez değerlendirildi. Başlık puanı, `argmax(clf)` tahminlerinin tüm test
 karışıklık matrisinden hesaplanan dört sınıfın ortalama IoU'sudur. Test zamanı artırımı uygulanmadı.
 Güven aralıkları şehir bazında 2 km'lik blokların yeniden örneklenmesiyle hesaplandı.
 
-## Amaçlanan kullanım
+## Analiz kapsamı ve kullanım
 
-- Deprem sonrası ilk saatlerde, bulut ve gece koşullarından etkilenmeyen SAR ile **kaba hasar önceliklendirmesi**:
-  analistin önce nereye bakacağını sıralamak. Bu kullanımın yararı henüz Y2 analiziyle ölçülmedi.
-- Araştırma: farklı olaylar arasında genelleme, referans etiketler arasındaki anlaşmazlık (Y1).
+- [Y2](../results/analiz/y2_butce.json) ana modelin önbelleğiyle bina etiketi bulunan karelerin
+  kesişiminde uzman incelemesini simüle etti. İncelenen binaların hatasız düzeltildiği varsayımıyla
+  hasar olasılığına göre sıralama her bütçede en yüksek bina makro F1 değerini verdi.
+  [Kapsam ve varsayımlar](bulgular.md) nedeniyle sahadaki zaman kazancı bilinmiyor.
+- [Y3](../results/analiz/y3_vs_ana.json) etiketsiz Türkiye SAR dağılımını kullandı.
+  Eşleştirilmiş fark protokole göre eşit çıktı. Transdüktif sonuç ayrı raporlanır.
+- [Web haritası](../README.md#b-modelinin-web-haritası) B kolunun kayıtlı test tahminlerini
+  incelemek içindir. Haritadaki hasar oranı bina olarak sınıflandırılan piksellerden hesaplanır.
+  Bina adedini veya bir yapının güvenliğini göstermez.
 
 ## Kullanılmaması gereken yerler
 
@@ -46,8 +52,8 @@ Güven aralıkları şehir bazında 2 km'lik blokların yeniden örneklenmesiyle
   sınıf olarak bilinir.
 - Eğitimde olmayan sensör veya çözünürlükler (BRIGHT SAR'ı Capella ve Umbra, ~0,3–1 m); Sentinel-1 gibi 10 m
   verilerde çalışması beklenmez.
-- Etiket kaynağı BRIGHT'ın optik yorumudur; HOT/OSM ve radar tabanlı DPM ile anlaşmazlıklar Y1'de raporlanır.
-  "Model yanlış" demek hangi referansa göre olduğunu söylemeyi gerektirir.
+- Referans BRIGHT'ın optik yorumudur. HOT/OSM ve radar tabanlı DPM ile anlaşmazlık analizi
+  (Y1) kapsam dışında kaldı. Hata yorumları yalnız BRIGHT etiketleri için geçerlidir.
 
 ## Bilinen sınırlar ve riskler
 

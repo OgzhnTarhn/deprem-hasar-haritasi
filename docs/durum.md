@@ -9,7 +9,7 @@ Her faz sonunda güncellenir: ne bitti, ne ölçüldü, sıradaki faz ne.
 | 1. Depo iskeleti | Bitti (6 Kasım 2026) | `src/hasar/` paketi, `configs/ana.yaml`, sonuç şeması, Türkiye guard'ı, model sözleşmesi, CI; 125 kısa test (~3 sn) |
 | 2. Veri katmanı | Bitti (6 Kasım 2026) | `src/hasar/data/` (8 modül), `hasar` komutu, `results/veri/bolme.json`, `results/arastirma/` (5 araştırma); 288 kısa test (~3,5 sn) |
 | 3. Metrik ve yeniden üretim | Bitti (7 Kasım 2026) | `src/hasar/eval/` (metrik, bootstrap, bina F1, çıkarım, yeniden üretim), `hasar yeniden-uret`; 3 checkpoint ±0,3 içinde (yerel RTX 4060), DeepLabV3+ olumsuz bulgu |
-| 4. Model, eğitim motoru, ön kontrol | Kod bitti (7 Kasım 2026); Colab adımları kullanıcıda | `models/changemamba.py`, `train/` (kayıp, zamanlayıcı, EMA, kayıt, döngü), `preflight/gates.py` (11 kapı), `hasar agirlik/egit/on-kontrol`, protokol 1.0; kapılar 1–4, 6, 7, 10, 11 yerel GPU'da geçti |
+| 4. Model, eğitim motoru, ön kontrol | Tamamlandı (ön kontrol kayıtları aşağıda) | `models/changemamba.py`, `train/` (kayıp, zamanlayıcı, EMA, kayıt, döngü), `preflight/gates.py` (11 kapı), `hasar agirlik/egit/on-kontrol`, protokol 1.0; kapılar 1–4, 6, 7, 10, 11 yerel GPU'da geçti |
 | 5. Ana eğitim | Bitti (22 Kasım 2026) | Hazır DamageFormer kontrol fine-tune'u, `configs/ana.yaml`; 4000 adım, kapı 8 projeksiyonu 3,69 CU |
 | 6. Türkiye final | Bitti (22 Kasım 2026); ana ve varyant birer kez | Sonuçlar `results/ana/`, `results/varyant/`, `results/kiyas/`. Kod: `eval/rows.py`, `eval/calibration.py`, `eval/final.py`, `eval/final_run.py`, `hasar sicaklik/final` |
 | 7. Analizler | Seçenek A mevcut veriyle tamamlandı (14 Aralık 2026) | [Y2 ve galeri](../results/analiz/y2_butce.json) önbellekle eşleşen 542 kareyi kapsıyor. [Y3 kıyası](../results/analiz/y3_vs_ana.json) tam test kümesinde eşit çıktı. Y1 kapsam dışında. |
@@ -116,12 +116,9 @@ Colab L4 kapı 8'de ChangeMamba projeksiyonu 164,6 CU > 75 CU çıktı. Ana art�
 zero-shot kontrol fine-tune'u; varyant A4 SAR radyometrik artırımı. KN1 bu seçimle kapandı.
 Hazır referans 37,20 `[ZS-EVENT mIoU, repro]`; ChangeMamba 41,28 `[ZS-EVENT mIoU]` yalnız bağlamdır.
 
-Kod ve defter iki koşuyu destekliyor. Eğitim başlamadı; yeni eğitim ve `final` için Türkiye'ye dokunulmadı.
-Faz 3'teki izinli yeniden üretim ayrı kayıttır. Fine-tune başına ≤ 15 CU hedefi ölçülmedi; kapı 8 ölçer.
-Sıradaki iş: kullanıcı protokol 1.3'ü içeren commit'e `protokol-kilidi`ni taşır ve aynı commit'e
-`varyant-kilidi` koyar. Defter `origin/main` kullandığından değişiklikler oraya alınmış olmalı.
-Tek “Run All” önce ana, sonra varyant için ön kontrol → fine-tune → `sicaklik` → `final` çalıştırır.
-Kayıt noktası son adımın EMA'sı; birincil kıyas `hasar kiyas` ile varyant − ana.
+Bu karar sonrasında iki koşu da kilitli protokolle tamamlandı. Son adım EMA ağırlıkları
+kullanıldı. Birincil kıyas [varyant − ana](../results/kiyas/varyant_vs_ana.json) olarak kaydedildi.
+Etiketlerin taşınmasına veya defterlerin yeniden çalıştırılmasına gerek yoktur.
 Ayrıntı: [colab.md](colab.md), [protokol.md](protokol.md).
 
 ## Faz 4'te kurulanlar ve ölçülenler (önceki akışın kaydı)
@@ -223,7 +220,17 @@ Ayrıntı: [colab.md](colab.md), [protokol.md](protokol.md).
   kayık olabilir (`docs/sar-temelleri.md` §3).
 - Eğitimde yalnız üç deprem var (Haiti, Fas, Noto); öteki olaylar patlama, yanardağ, yangın, kasırga, sel, savaş.
 
-## Kilitler ve sıradaki işler
+## Ürünleştirme ve sınırlar
+
+- [Web haritası](../README.md#b-modelinin-web-haritası) yerelde çalışıyor. B test tahminleri
+  kayıtlı matrislerle doğrulanıp statik pakete çevriliyor. Web ve ağırlık yayını yapılmadı.
+- [Dışa aktarım denemesinde](../results/arastirma/disa_aktarim_damageformer_swin_t.json)
+  ONNX ve torch.export başarılı oldu. Kayıtta checkpoint yok. CPU gecikmesi deneme girdisi
+  için ölçüldü. Eğitilmiş B modelinin bina başına gecikmesi ölçülmedi.
+- Y2 kapsamını genişletmek için eksik ana önbellekler gerekir. Hedef liste
+  [bina etiketi bulunan karelerdir](../results/arastirma/turkiye_bina_kareleri.json).
+
+## Kilitler ve kararlar
 
 - SAR `official` biçimde kalır; protokolün “eşit”, bina ve blok bootstrap kuralları sürer.
 - KN1 varyant kararı kapandı: A4 seçildi, topluluk 1.3 kapsamı dışında. Diğer fikirler ayrı karar ister.
