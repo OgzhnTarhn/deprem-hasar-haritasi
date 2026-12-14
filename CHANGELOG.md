@@ -2,7 +2,7 @@
 
 ## [v0.1.0](https://github.com/OgzhnTarhn/deprem-hasar-haritasi/releases/tag/v0.1.0) · 14 Aralık 2026
 
-[İndirme ve doğrulama rehberi](docs/surum.md) üç model paketini, videoyu, çevrimdışı sunumu ve PDF özetini açıklar.
+[İndirme ve doğrulama rehberi](docs/surum.md) videoyu, çevrimdışı sunumu ve PDF özetini açıklar. Ağırlıklar tanıtım paketine dahil değildir.
 
 ### Harita ve analizler
 

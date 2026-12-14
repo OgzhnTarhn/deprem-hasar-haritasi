@@ -243,5 +243,5 @@ paketi ayrıca taşıyın veya `VITE_DATA_URL` ile paketin bulunduğu dizini gö
 [Veri kartı](https://huggingface.co/datasets/Kullervo/BRIGHT) CC BY-SA 4.0 belirtir.
 Eğitimde Hugging Face kopyası kullanıldı. BRIGHT ekibi Ukrayna, Myanmar ve Meksika optiklerini
 yeniden dağıtamadığını belirtiyor. Maxar Open Data için ticari olmayan kullanım şartı ayrıca
-dikkate alınmalıdır. Gerçek görüntüler Git dışında tutulur. Ana, A ve B ağırlıkları [sürüm dosyalarında](docs/surum.md) bulunur.
+dikkate alınmalıdır. Gerçek görüntüler Git dışında tutulur. [Tanıtım paketinde](docs/surum.md) video, sunum ve PDF bulunur. Model ağırlıkları bu pakete dahil değildir.
 [Kaynaklar ve dağıtım sınırları](docs/veri-lisans.md).

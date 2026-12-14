@@ -162,7 +162,7 @@ kayıtlı matrislerle karşılaştırılarak dışa aktarılır. Svelte ve MapLi
 Tarayıcıda model çalışmaz. [Arayüz kontrolleri](ui-yol-haritasi.md) yerel sürüm içindir.
 
 Model kartı ve [dışa aktarım denemesi](durum.md#ürünleştirme-ve-sınırlar) hazır.
-[Sürüm rehberi](surum.md) model paketlerinin kapsamını açıklar. Canlı yayın ve eğitilmiş modelin bina başına gecikme ölçümü açık konulardır.
+[Sürüm rehberi](surum.md) tanıtım paketinin kapsamını açıklar. Canlı yayın ve eğitilmiş modelin bina başına gecikme ölçümü açık konulardır.
 
 ## Ek deney: Türkiye few-shot A/B (protokol 1.4 §15)
 
