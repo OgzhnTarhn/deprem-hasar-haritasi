@@ -1,0 +1,110 @@
+[
+  {
+    "tile": "turkey-earthquake_00000002",
+    "city": "Gaziantep",
+    "building_pixels": 124,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 20.186710357666016
+  },
+  {
+    "tile": "turkey-earthquake_00000010",
+    "city": "Gaziantep",
+    "building_pixels": 1047,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 0.0
+  },
+  {
+    "tile": "turkey-earthquake_00000510",
+    "city": "Kahramanmara\u015f",
+    "building_pixels": 51231,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 81.61067962646484
+  },
+  {
+    "tile": "turkey-earthquake_00000753",
+    "city": "Osmaniye",
+    "building_pixels": 26755,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 3.856658935546875
+  },
+  {
+    "tile": "turkey-earthquake_00000149",
+    "city": "Gaziantep",
+    "building_pixels": 552977,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 0.0
+  },
+  {
+    "tile": "turkey-earthquake_00001029",
+    "city": "Antakya",
+    "building_pixels": 247409,
+    "damage_pixels": 211059,
+    "missed_damage": 210918,
+    "damage_as_intact": 107529,
+    "sar_zero_pct": 3.634166717529297
+  },
+  {
+    "tile": "turkey-earthquake_00001053",
+    "city": "Antakya",
+    "building_pixels": 580822,
+    "damage_pixels": 489339,
+    "missed_damage": 484602,
+    "damage_as_intact": 415427,
+    "sar_zero_pct": 3.3934593200683594
+  },
+  {
+    "tile": "turkey-earthquake_00000498",
+    "city": "Kahramanmara\u015f",
+    "building_pixels": 39985,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 38.03548812866211
+  },
+  {
+    "tile": "turkey-earthquake_00001017",
+    "city": "Antakya",
+    "building_pixels": 111826,
+    "damage_pixels": 90593,
+    "missed_damage": 90593,
+    "damage_as_intact": 79172,
+    "sar_zero_pct": 3.6663055419921875
+  },
+  {
+    "tile": "turkey-earthquake_00001030",
+    "city": "Antakya",
+    "building_pixels": 247042,
+    "damage_pixels": 196338,
+    "missed_damage": 196326,
+    "damage_as_intact": 142704,
+    "sar_zero_pct": 3.8087844848632812
+  },
+  {
+    "tile": "turkey-earthquake_00000507",
+    "city": "Kahramanmara\u015f",
+    "building_pixels": 264278,
+    "damage_pixels": 88122,
+    "missed_damage": 5757,
+    "damage_as_intact": 114,
+    "sar_zero_pct": 7.880115509033203
+  },
+  {
+    "tile": "turkey-earthquake_00000873",
+    "city": "\u0130slahiye",
+    "building_pixels": 2650,
+    "damage_pixels": 0,
+    "missed_damage": 0,
+    "damage_as_intact": 0,
+    "sar_zero_pct": 3.253459930419922
+  }
+]

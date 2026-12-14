@@ -1,0 +1,79 @@
+{
+  "Gaziantep": {
+    "miou": 0.41199755427228646,
+    "building_miou": 0.23986469766516524,
+    "pixel_accuracy": 0.9220438119841774,
+    "iou_background": 0.9283961240936502,
+    "iou_intact": 0.7189148088204746,
+    "iou_damaged": 0.0006792841750210474,
+    "iou_destroyed": 0.0,
+    "pixels": 85983232,
+    "tiles": 82
+  },
+  "Adıyaman": {
+    "miou": 0.41040189129959975,
+    "building_miou": 0.24001823911126544,
+    "pixel_accuracy": 0.9133275349934884,
+    "iou_background": 0.9215528478646027,
+    "iou_intact": 0.691916230892724,
+    "iou_damaged": 0.027468559557201466,
+    "iou_destroyed": 0.0006699268838708192,
+    "pixels": 81788928,
+    "tiles": 78
+  },
+  "Kahramanmaraş": {
+    "miou": 0.39576433628076785,
+    "building_miou": 0.23592565344149405,
+    "pixel_accuracy": 0.8675511134298213,
+    "iou_background": 0.8752803847985892,
+    "iou_intact": 0.5984803703023924,
+    "iou_damaged": 0.1042157434567389,
+    "iou_destroyed": 0.005080846565350819,
+    "pixels": 79691776,
+    "tiles": 76
+  },
+  "Malatya": {
+    "miou": 0.4276975968068868,
+    "building_miou": 0.2672930846334003,
+    "pixel_accuracy": 0.9142369259609255,
+    "iou_background": 0.9089111333273462,
+    "iou_intact": 0.7842174457218606,
+    "iou_damaged": 0.017612175397288328,
+    "iou_destroyed": 4.9632781051979564e-05,
+    "pixels": 93323264,
+    "tiles": 89
+  },
+  "Osmaniye": {
+    "miou": 0.39492974908038353,
+    "building_miou": 0.23051918950576236,
+    "pixel_accuracy": 0.8978069216706022,
+    "iou_background": 0.8881614278042469,
+    "iou_intact": 0.6763024942968152,
+    "iou_damaged": 0.015064519085725722,
+    "iou_destroyed": 0.00019055513474620887,
+    "pixels": 90177536,
+    "tiles": 86
+  },
+  "İslahiye": {
+    "miou": 0.41336977669152497,
+    "building_miou": 0.2294844042064691,
+    "pixel_accuracy": 0.9560102609487665,
+    "iou_background": 0.9650258941466926,
+    "iou_intact": 0.6658881146730602,
+    "iou_damaged": 0.022565097946347142,
+    "iou_destroyed": 0.0,
+    "pixels": 68157440,
+    "tiles": 65
+  },
+  "Antakya": {
+    "miou": 0.36255956964732544,
+    "building_miou": 0.18984325404514468,
+    "pixel_accuracy": 0.8450076218807323,
+    "iou_background": 0.8807085164538676,
+    "iou_intact": 0.5422701715761543,
+    "iou_damaged": 0.02406692192228699,
+    "iou_destroyed": 0.0031926686369927243,
+    "pixels": 69206016,
+    "tiles": 66
+  }
+}

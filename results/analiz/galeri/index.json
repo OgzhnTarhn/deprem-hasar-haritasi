@@ -1,0 +1,64 @@
+{
+  "tiles": [
+    {
+      "tile": "turkey-earthquake_00000002",
+      "building_miou": 0.0,
+      "image": "turkey-earthquake_00000002.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000010",
+      "building_miou": 0.006367398916934028,
+      "image": "turkey-earthquake_00000010.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000510",
+      "building_miou": 0.01339033007356212,
+      "image": "turkey-earthquake_00000510.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000753",
+      "building_miou": 0.03697800446273163,
+      "image": "turkey-earthquake_00000753.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000149",
+      "building_miou": 0.03874419428504166,
+      "image": "turkey-earthquake_00000149.png"
+    },
+    {
+      "tile": "turkey-earthquake_00001029",
+      "building_miou": 0.04018233208896802,
+      "image": "turkey-earthquake_00001029.png"
+    },
+    {
+      "tile": "turkey-earthquake_00001053",
+      "building_miou": 0.048003534489157264,
+      "image": "turkey-earthquake_00001053.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000498",
+      "building_miou": 0.05151477267978952,
+      "image": "turkey-earthquake_00000498.png"
+    },
+    {
+      "tile": "turkey-earthquake_00001017",
+      "building_miou": 0.052561862352692855,
+      "image": "turkey-earthquake_00001017.png"
+    },
+    {
+      "tile": "turkey-earthquake_00001030",
+      "building_miou": 0.053232384871915284,
+      "image": "turkey-earthquake_00001030.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000507",
+      "building_miou": 0.06071393311460779,
+      "image": "turkey-earthquake_00000507.png"
+    },
+    {
+      "tile": "turkey-earthquake_00000873",
+      "building_miou": 0.07173940071844812,
+      "image": "turkey-earthquake_00000873.png"
+    }
+  ]
+}

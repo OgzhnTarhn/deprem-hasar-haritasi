@@ -1,0 +1,32 @@
+{
+  "tiles": 1114,
+  "scales": {
+    "(0.3051859058973605, 0.3051857173754797, 0.0)": 125,
+    "(0.35000000000002274, 0.34999999999990905, 0.0)": 181,
+    "(0.3051757819582974, 0.3051757775256192, 0.0)": 179,
+    "(0.30517578042696414, 0.3051757811945208, 0.0)": 168,
+    "(0.3071063394124849, 0.3071063429192691, 0.0)": 171,
+    "(0.3051849316809694, 0.30517773480642063, 0.0)": 130,
+    "(0.31271717220352, 0.3127171709752474, 0.0)": 160
+  },
+  "tags": {
+    "ImageWidth": 1114,
+    "ImageLength": 1114,
+    "BitsPerSample": 1114,
+    "Compression": 1114,
+    "PhotometricInterpretation": 1114,
+    "StripOffsets": 1114,
+    "SamplesPerPixel": 1114,
+    "RowsPerStrip": 1114,
+    "StripByteCounts": 1114,
+    "PlanarConfiguration": 1114,
+    "SampleFormat": 1114,
+    "ModelPixelScaleTag": 1114,
+    "ModelTiepointTag": 1114,
+    "GeoKeyDirectoryTag": 1114,
+    "GeoAsciiParamsTag": 1114,
+    "GDAL_NODATA": 181
+  },
+  "identified": 0,
+  "commit": "db675a6ef2d6f220c285bb3d8d1ab761430c5ac9"
+}
