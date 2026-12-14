@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Yazılımı kullandığınızda bu depoya, veri ve modeller için ilgili özgün kaynaklara atıf verin."
+type: software
+title: "Deprem Hasar Haritası"
+authors:
+  - family-names: Tarhan
+    given-names: Oğuzhan
+repository-code: "https://github.com/OgzhnTarhn/deprem-hasar-haritasi"
+license: Apache-2.0
+keywords:
+  - remote sensing
+  - synthetic aperture radar
+  - building damage assessment
+  - semantic segmentation
